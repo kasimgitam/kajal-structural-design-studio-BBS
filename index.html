@@ -11,340 +11,64 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            background:#f5f7fa;
-            font-family:'Inter',sans-serif;
-            color:#1e293b;
-            display:flex;
-            justify-content:center;
-            padding:1.5rem;
-        }
-        .master-container {
-            max-width:1600px;
-            width:100%;
-            background:#fff;
-            border-radius:2rem;
-            box-shadow:0 25px 50px -12px rgba(0,0,0,0.15);
-            overflow:hidden;
-            display:flex;
-            flex-direction:column;
-        }
-        .brand-header {
-            background:#fff;
-            padding:1.5rem 2rem;
-            border-bottom:1px solid #e9eef3;
-            display:flex;
-            flex-wrap:wrap;
-            justify-content:space-between;
-            align-items:center;
-        }
-        .brand-main {
-            font-family:'Cinzel Decorative',cursive;
-            font-size:2.5rem;
-            font-weight:700;
-            color:#1e2b3c;
-        }
-        .brand-sub {
-            font-size:1rem;
-            font-weight:300;
-            letter-spacing:2px;
-            color:#000;
-            text-transform:uppercase;
-        }
-        .tagline {
-            font-size:0.9rem;
-            color:#000;
-            background:#f8fafd;
-            padding:0.2rem 1.5rem;
-            border-radius:30px;
-            margin-top:0.3rem;
-        }
-        .header-actions {
-            display:flex;
-            gap:0.8rem;
-            flex-wrap:wrap;
-        }
-        .print-btn, .excel-btn, .save-btn, .load-btn {
-            background:#fff;
-            border:1px solid #d0d9e6;
-            color:#2c3e50;
-            padding:0.6rem 1.2rem;
-            border-radius:40px;
-            font-weight:500;
-            font-size:0.85rem;
-            cursor:pointer;
-            display:flex;
-            align-items:center;
-            gap:0.5rem;
-            transition:0.2s;
-        }
-        .print-btn:hover, .excel-btn:hover, .save-btn:hover, .load-btn:hover {
-            background:#f1f5f9;
-            border-color:#a0b3cc;
-            transform:translateY(-1px);
-        }
-        .component-tabs {
-            display:flex;
-            flex-wrap:wrap;
-            background:#f9fbfd;
-            padding:0 2rem;
-            border-bottom:1px solid #e9eef3;
-            gap:0.25rem;
-            overflow-x:auto;
-        }
-        .comp-btn {
-            background:transparent;
-            border:none;
-            padding:0.9rem 1.5rem;
-            font-size:0.95rem;
-            font-weight:500;
-            color:#64748b;
-            cursor:pointer;
-            border-bottom:3px solid transparent;
-            white-space:nowrap;
-        }
-        .comp-btn.active {
-            color:#1e2b3c;
-            border-bottom:3px solid #c9a959;
-            font-weight:600;
-        }
-        .content-panel {
-            background:#fff;
-            padding:1.5rem 2rem;
-        }
+        body { background:#f5f7fa; font-family:'Inter',sans-serif; color:#1e293b; display:flex; justify-content:center; padding:1.5rem; }
+        .master-container { max-width:1600px; width:100%; background:#fff; border-radius:2rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.15); overflow:hidden; display:flex; flex-direction:column; }
+        .brand-header { background:#fff; padding:1.5rem 2rem; border-bottom:1px solid #e9eef3; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+        .brand-main { font-family:'Cinzel Decorative',cursive; font-size:2.5rem; font-weight:700; color:#1e2b3c; }
+        .brand-sub { font-size:1rem; font-weight:300; letter-spacing:2px; color:#000; text-transform:uppercase; }
+        .tagline { font-size:0.9rem; color:#000; background:#f8fafd; padding:0.2rem 1.5rem; border-radius:30px; margin-top:0.3rem; }
+        .header-actions { display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center; }
+        .unit-toggle { background:#fff; border:1px solid #d0d9e6; border-radius:40px; padding:0.3rem 0.3rem 0.3rem 1rem; display:flex; align-items:center; gap:0.4rem; }
+        .unit-toggle select { border:none; background:transparent; font-weight:500; color:#1e2b3c; outline:none; padding:0.3rem 0.5rem; }
+        .print-btn, .excel-btn, .save-btn, .load-btn { background:#fff; border:1px solid #d0d9e6; color:#2c3e50; padding:0.6rem 1.2rem; border-radius:40px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.5rem; transition:0.2s; }
+        .print-btn:hover, .excel-btn:hover, .save-btn:hover, .load-btn:hover { background:#f1f5f9; border-color:#a0b3cc; transform:translateY(-1px); }
+        .component-tabs { display:flex; flex-wrap:wrap; background:#f9fbfd; padding:0 2rem; border-bottom:1px solid #e9eef3; gap:0.25rem; overflow-x:auto; }
+        .comp-btn { background:transparent; border:none; padding:0.9rem 1.5rem; font-size:0.95rem; font-weight:500; color:#64748b; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
+        .comp-btn.active { color:#1e2b3c; border-bottom:3px solid #c9a959; font-weight:600; }
+        .content-panel { background:#fff; padding:1.5rem 2rem; }
         .component-section { display:none; }
         .component-section.active { display:block; }
-        .element-list {
-            background:#f9fbfd;
-            border-radius:1.5rem;
-            padding:1.5rem;
-            margin-bottom:1.5rem;
-            border:1px solid #eef2f6;
-        }
-        .list-header {
-            display:flex;
-            flex-wrap:wrap;
-            justify-content:space-between;
-            align-items:center;
-            gap:1rem;
-            margin-bottom:1rem;
-        }
-        .list-header h3 {
-            font-weight:500;
-            font-size:0.95rem;
-            color:#5f6f87;
-            text-transform:uppercase;
-        }
-        .add-btn {
-            background:#fff;
-            border:1px solid #d8e0ea;
-            color:#2c3e50;
-            padding:0.5rem 1.2rem;
-            border-radius:30px;
-            font-weight:500;
-            font-size:0.85rem;
-            cursor:pointer;
-            display:flex;
-            align-items:center;
-            gap:0.4rem;
-        }
+        .element-list { background:#f9fbfd; border-radius:1.5rem; padding:1.5rem; margin-bottom:1.5rem; border:1px solid #eef2f6; }
+        .list-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; }
+        .list-header h3 { font-weight:500; font-size:0.95rem; color:#5f6f87; text-transform:uppercase; }
+        .add-btn { background:#fff; border:1px solid #d8e0ea; color:#2c3e50; padding:0.5rem 1.2rem; border-radius:30px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.4rem; }
         .add-btn:hover { background:#f1f5f9; }
-        .element-items {
-            display:flex;
-            flex-wrap:wrap;
-            gap:0.6rem;
-            margin-bottom:1rem;
-        }
-        .element-tag {
-            background:#fff;
-            border:1px solid #e0e7ef;
-            border-radius:40px;
-            padding:0.4rem 1rem 0.4rem 1.5rem;
-            display:flex;
-            align-items:center;
-            gap:0.6rem;
-            cursor:pointer;
-            font-size:0.9rem;
-        }
-        .element-tag.selected {
-            background:#1e2b3c;
-            border-color:#c9a959;
-            color:#fff;
-        }
+        .element-items { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem; }
+        .element-tag { background:#fff; border:1px solid #e0e7ef; border-radius:40px; padding:0.4rem 1rem 0.4rem 1.5rem; display:flex; align-items:center; gap:0.6rem; cursor:pointer; font-size:0.9rem; }
+        .element-tag.selected { background:#1e2b3c; border-color:#c9a959; color:#fff; }
         .element-tag.selected span { color:#fff; }
         .element-tag span { font-weight:500; color:#1e2b3c; }
-        .remove-tag {
-            background:none;
-            border:none;
-            color:#a0aec0;
-            font-size:1.1rem;
-            cursor:pointer;
-            width:22px;
-            height:22px;
-            border-radius:50%;
-        }
+        .remove-tag { background:none; border:none; color:#a0aec0; font-size:1.1rem; cursor:pointer; width:22px; height:22px; border-radius:50%; }
         .remove-tag:hover { background:#f1f0f0; color:#b02b2b; }
-        .input-grid {
-            display:grid;
-            grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
-            gap:1rem;
-            background:#fafcff;
-            padding:1.5rem;
-            border-radius:1.5rem;
-            margin-bottom:1.5rem;
-            border:1px solid #eef2f6;
-        }
-        .input-group {
-            display:flex;
-            flex-direction:column;
-            gap:0.3rem;
-        }
-        .input-group label {
-            font-weight:600;
-            font-size:0.7rem;
-            text-transform:uppercase;
-            color:#6b7b92;
-        }
-        .input-group input, .input-group select {
-            padding:0.7rem 0.9rem;
-            border:1px solid #dee5ef;
-            border-radius:1rem;
-            font-size:0.9rem;
-            background:#fff;
-        }
-        .input-group input:focus, .input-group select:focus {
-            border-color:#c9a959;
-            outline:none;
-        }
-        .zone-info {
-            background:#fafcff;
-            border-radius:1rem;
-            padding:1rem 1.5rem;
-            margin-bottom:1.5rem;
-            border-left:4px solid #c9a959;
-        }
-        .btn-calc {
-            background:#1e2b3c;
-            border:none;
-            color:#fff;
-            font-weight:500;
-            font-size:1rem;
-            padding:0.8rem 2rem;
-            border-radius:40px;
-            cursor:pointer;
-            display:inline-flex;
-            align-items:center;
-            gap:0.7rem;
-            border:1px solid #2f4055;
-            margin-bottom:1.5rem;
-        }
+        .input-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; background:#fafcff; padding:1.5rem; border-radius:1.5rem; margin-bottom:1.5rem; border:1px solid #eef2f6; }
+        .input-group { display:flex; flex-direction:column; gap:0.3rem; }
+        .input-group label { font-weight:600; font-size:0.7rem; text-transform:uppercase; color:#6b7b92; }
+        .input-group input, .input-group select { padding:0.7rem 0.9rem; border:1px solid #dee5ef; border-radius:1rem; font-size:0.9rem; background:#fff; }
+        .input-group input:focus, .input-group select:focus { border-color:#c9a959; outline:none; }
+        .zone-info { background:#fafcff; border-radius:1rem; padding:1rem 1.5rem; margin-bottom:1.5rem; border-left:4px solid #c9a959; }
+        .btn-calc { background:#1e2b3c; border:none; color:#fff; font-weight:500; font-size:1rem; padding:0.8rem 2rem; border-radius:40px; cursor:pointer; display:inline-flex; align-items:center; gap:0.7rem; border:1px solid #2f4055; margin-bottom:1.5rem; }
         .btn-calc:hover { background:#2c3f58; }
-        .results-area {
-            background:#fff;
-            border-radius:1.5rem;
-            padding:1.5rem;
-            border:1px solid #edf2f9;
-            overflow-x:auto;
-            margin-bottom:1.5rem;
-            box-shadow:0 4px 12px rgba(0,0,0,0.02);
-        }
-        table {
-            width:100%;
-            border-collapse:collapse;
-            font-size:0.85rem;
-            min-width:1000px;
-        }
-        th {
-            background:#f9fbfd;
-            color:#405b73;
-            font-weight:600;
-            padding:0.8rem 0.6rem;
-            border-bottom:1px solid #dbe1ec;
-            font-size:0.8rem;
-            text-transform:uppercase;
-        }
+        .results-area { background:#fff; border-radius:1.5rem; padding:1.5rem; border:1px solid #edf2f9; overflow-x:auto; margin-bottom:1.5rem; box-shadow:0 4px 12px rgba(0,0,0,0.02); }
+        table { width:100%; border-collapse:collapse; font-size:0.85rem; min-width:1200px; }
+        th { background:#f9fbfd; color:#405b73; font-weight:600; padding:0.8rem 0.6rem; border-bottom:1px solid #dbe1ec; font-size:0.8rem; text-transform:uppercase; }
         td { padding:0.7rem 0.6rem; border-bottom:1px solid #edf2f9; color:#2f4055; }
-        .summary-card {
-            background:#f9fbfd;
-            border-left:4px solid #c9a959;
-            padding:1rem 1.5rem;
-            display:flex;
-            flex-wrap:wrap;
-            gap:1.5rem;
-            margin-top:1rem;
-            border-radius:1rem;
-        }
-        .global-summary {
-            background:#f9fbfd;
-            border-radius:1.5rem;
-            padding:1.5rem;
-            margin:2rem 0 1rem;
-            border:1px solid #e4eaf2;
-        }
-        .summary-stats {
-            display:grid;
-            grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
-            gap:1rem;
-        }
-        .stat-block {
-            background:#fff;
-            padding:0.8rem 1rem;
-            border-radius:1rem;
-            border:1px solid #eef2f6;
-        }
+        .summary-card { background:#f9fbfd; border-left:4px solid #c9a959; padding:1rem 1.5rem; display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1rem; border-radius:1rem; }
+        .global-summary { background:#f9fbfd; border-radius:1.5rem; padding:1.5rem; margin:2rem 0 1rem; border:1px solid #e4eaf2; }
+        .summary-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:1rem; }
+        .stat-block { background:#fff; padding:0.8rem 1rem; border-radius:1rem; border:1px solid #eef2f6; }
         .stat-label { font-size:0.75rem; color:#70859c; font-weight:500; text-transform:uppercase; }
         .stat-value { font-size:1.3rem; font-weight:600; color:#1e2b3c; }
-        .studio-footer {
-            background:#f9fbfd;
-            color:#70859c;
-            padding:1rem 2rem;
-            display:flex;
-            flex-wrap:wrap;
-            justify-content:space-between;
-            align-items:center;
-            font-size:0.8rem;
-            border-top:1px solid #e9eef3;
-        }
-        .chart-container {
-            background:#fff;
-            border-radius:1.5rem;
-            padding:1rem;
-            margin:1.5rem 0 1rem;
-            border:1px solid #edf2f9;
-            height:220px;
-        }
-        canvas { max-height:180px; width:100%; }
-
-        /* ========== PROFESSIONAL PRINT STYLES - EXACT LAYOUT ========== */
+        .studio-footer { background:#f9fbfd; color:#70859c; padding:1rem 2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; font-size:0.8rem; border-top:1px solid #e9eef3; }
+        .chart-container { background:#fff; border-radius:1.5rem; padding:1rem; margin:1.5rem 0 1rem; border:1px solid #edf2f9; height:250px; }
+        canvas { max-height:210px; width:100%; }
+        .dia-summary { background:#f0f5fc; border-radius:1rem; padding:1rem 1.5rem; margin:1rem 0; display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; }
+        .dia-item { display:flex; align-items:center; gap:0.5rem; background:#fff; padding:0.4rem 1rem; border-radius:40px; border:1px solid #d0d9e6; }
+        .dia-item strong { color:#1e2b3c; }
         @media print {
-            .brand-header .header-actions,
-            .component-tabs,
-            .input-grid,
-            .btn-calc,
-            .element-list .add-btn,
-            .element-list input,
-            .studio-footer,
-            .chart-container,
-            .remove-tag {
-                display: none !important;
-            }
+            .brand-header .header-actions, .component-tabs, .input-grid, .btn-calc, .element-list .add-btn, .element-list input, .studio-footer, .chart-container, .remove-tag, .unit-toggle { display: none !important; }
             .element-items { display: flex !important; flex-wrap: wrap !important; gap: 0.5rem !important; margin-bottom: 1rem !important; }
-            .element-tag {
-                background: #f0f5fc !important;
-                border: 1px solid #1e2b3c !important;
-                border-radius: 40px !important;
-                padding: 0.3rem 1rem !important;
-                font-weight: 500 !important;
-                color: #1e2b3c !important;
-                print-color-adjust: exact;
-            }
-            .brand-header {
-                background: #ffffff !important;
-                color: #1e2b3c !important;
-                border-bottom: 1px solid #e9eef3 !important;
-                padding: 1.5rem !important;
-                text-align: center !important;
-            }
+            .element-tag { background: #f0f5fc !important; border: 1px solid #1e2b3c !important; border-radius: 40px !important; padding: 0.3rem 1rem !important; font-weight: 500 !important; color: #1e2b3c !important; print-color-adjust: exact; }
+            .brand-header { background: #ffffff !important; color: #1e2b3c !important; border-bottom: 1px solid #e9eef3 !important; padding: 1.5rem !important; text-align: center !important; }
             .brand-main { font-family: 'Cinzel Decorative', cursive !important; color: #1e2b3c !important; font-size: 2.5rem !important; }
             .brand-sub { color: #000000 !important; font-size: 1rem !important; }
             .tagline { background: #f8fafd !important; color: #000000 !important; border: 1px solid #e0e7ef !important; }
@@ -368,6 +92,14 @@
             <div class="tagline"><i class="fas fa-arrow-right" style="margin-right:6px;"></i> Build Smarter, Build Stronger</div>
         </div>
         <div class="header-actions">
+            <div class="unit-toggle">
+                <i class="fas fa-ruler"></i>
+                <select id="unitSelect">
+                    <option value="mm" selected>mm (metric)</option>
+                    <option value="ft">ft (decimal)</option>
+                    <option value="ftin">ft-in (feet & inches)</option>
+                </select>
+            </div>
             <button class="save-btn" id="saveProjectBtn"><i class="fas fa-save"></i> Save</button>
             <button class="load-btn" id="loadProjectBtn"><i class="fas fa-folder-open"></i> Load</button>
             <button class="print-btn" id="printFullBtn"><i class="fas fa-print"></i> Print</button>
@@ -383,7 +115,7 @@
     </div>
 
     <div class="content-panel" id="fullContent">
-        <!-- FOOTING -->
+        <!-- FOOTING SECTION -->
         <div id="footing-section" class="component-section active">
             <h2 style="font-weight:400;">📐 Footing BBS</h2>
             <div class="element-list">
@@ -396,32 +128,33 @@
             </div>
             <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-footing">F1</span></span></div>
             <div class="input-grid">
-                <div class="input-group"><label>Lx (mm)</label><input id="fL" value="2000"></div>
-                <div class="input-group"><label>Ly (mm)</label><input id="fW" value="1500"></div>
-                <div class="input-group"><label>Depth</label><input id="fD" value="300"></div>
-                <div class="input-group"><label>Cover</label><input id="fCov" value="50"></div>
+                <div class="input-group"><label id="fL-label">Lx (mm)</label><input id="fL" value="2000"></div>
+                <div class="input-group"><label id="fW-label">Ly (mm)</label><input id="fW" value="1500"></div>
+                <div class="input-group"><label id="fD-label">Depth (mm)</label><input id="fD" value="300"></div>
+                <div class="input-group"><label id="fCov-label">Cover (mm)</label><input id="fCov" value="50"></div>
                 <div class="input-group"><label>Mat</label><select id="fMatType"><option value="single">Single</option><option value="double" selected>Double</option></select></div>
             </div>
             <h3 style="font-weight:400;">⬇️ Bottom</h3>
             <div class="input-grid">
                 <div class="input-group"><label>X dia</label><select id="fBotXdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>X sp</label><input id="fBotXsp" value="150"></div>
+                <div class="input-group"><label id="fBotXsp-label">X sp (mm)</label><input id="fBotXsp" value="150"></div>
                 <div class="input-group"><label>Y dia</label><select id="fBotYdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>Y sp</label><input id="fBotYsp" value="150"></div>
+                <div class="input-group"><label id="fBotYsp-label">Y sp (mm)</label><input id="fBotYsp" value="150"></div>
             </div>
             <h3 style="font-weight:400;">⬆️ Top</h3>
             <div class="input-grid">
                 <div class="input-group"><label>X dia</label><select id="fTopXdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>X sp</label><input id="fTopXsp" value="150"></div>
+                <div class="input-group"><label id="fTopXsp-label">X sp (mm)</label><input id="fTopXsp" value="150"></div>
                 <div class="input-group"><label>Y dia</label><select id="fTopYdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>Y sp</label><input id="fTopYsp" value="150"></div>
+                <div class="input-group"><label id="fTopYsp-label">Y sp (mm)</label><input id="fTopYsp" value="150"></div>
             </div>
             <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveFooting"><i class="far fa-save"></i> SAVE</button><button class="btn-calc" id="calcFooting"><i class="fas fa-calculator"></i> GENERATE</button></div>
             <div class="chart-container"><canvas id="footingChart"></canvas></div>
-            <div class="results-area" id="footingResult"><table><thead><tr><th>Element</th><th>Qty</th><th>Layer</th><th>Orientation</th><th>Ø</th><th>Nos.</th><th>Cut(m)</th><th>Total(m)</th><th>Wt(kg)</th></tr></thead><tbody id="footingBody"></tbody></table><div class="summary-card" id="footingSummary"></div></div>
+            <div id="footingDiaSummary" class="dia-summary"></div>
+            <div class="results-area" id="footingResult"><table><thead><tr><th>Element</th><th>Qty</th><th>Layer</th><th>Orientation</th><th>Ø</th><th>Nos.</th><th id="cutHeaderFooting">Cut(m)</th><th id="totalHeaderFooting">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="footingBody"></tbody></table><div class="summary-card" id="footingSummary"></div></div>
         </div>
 
-        <!-- COLUMN -->
+        <!-- COLUMN SECTION -->
         <div id="column-section" class="component-section">
             <h2 style="font-weight:400;">📏 Column BBS</h2>
             <div class="element-list">
@@ -434,11 +167,11 @@
             </div>
             <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-column">C1</span></span></div>
             <div class="input-grid">
-                <div class="input-group"><label>X (mm)</label><input id="colX" value="300"></div>
-                <div class="input-group"><label>Y (mm)</label><input id="colY" value="230"></div>
-                <div class="input-group"><label>Height</label><input id="colH" value="5700"></div>
-                <div class="input-group"><label>Cover</label><input id="colCov" value="40"></div>
-                <div class="input-group"><label>Ld</label><input id="colLd" value="800"></div>
+                <div class="input-group"><label id="colX-label">X (mm)</label><input id="colX" value="300"></div>
+                <div class="input-group"><label id="colY-label">Y (mm)</label><input id="colY" value="230"></div>
+                <div class="input-group"><label id="colH-label">Height (mm)</label><input id="colH" value="5700"></div>
+                <div class="input-group"><label id="colCov-label">Cover (mm)</label><input id="colCov" value="40"></div>
+                <div class="input-group"><label id="colLd-label">Ld (mm)</label><input id="colLd" value="800"></div>
             </div>
             <h3 style="font-weight:400;">🏛️ Corner bars</h3>
             <div class="input-grid">
@@ -456,16 +189,17 @@
             </div>
             <div class="zone-info"><strong>Zones:</strong> Zone‑A ends, Zone‑B mid</div>
             <div class="input-grid">
-                <div class="input-group"><label>Zone‑A sp</label><input id="colTieSpA" value="150"></div>
-                <div class="input-group"><label>Zone‑B sp</label><input id="colTieSpB" value="250"></div>
-                <div class="input-group"><label>Zone‑A len</label><input id="colZoneALen" value="1000"></div>
+                <div class="input-group"><label id="colTieSpA-label">Zone‑A sp (mm)</label><input id="colTieSpA" value="150"></div>
+                <div class="input-group"><label id="colTieSpB-label">Zone‑B sp (mm)</label><input id="colTieSpB" value="250"></div>
+                <div class="input-group"><label id="colZoneALen-label">Zone‑A len (mm)</label><input id="colZoneALen" value="1000"></div>
             </div>
             <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveColumn">SAVE</button><button class="btn-calc" id="calcColumn">GENERATE</button></div>
             <div class="chart-container"><canvas id="columnChart"></canvas></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Zone</th><th>Ø</th><th>Nos.</th><th>Cut(m)</th><th>Total(m)</th><th>Wt(kg)</th></tr></thead><tbody id="columnBody"></tbody></table><div class="summary-card" id="columnSummary"></div></div>
+            <div id="columnDiaSummary" class="dia-summary"></div>
+            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Zone</th><th>Ø</th><th>Nos.</th><th id="cutHeaderColumn">Cut(m)</th><th id="totalHeaderColumn">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="columnBody"></tbody></table><div class="summary-card" id="columnSummary"></div></div>
         </div>
 
-        <!-- BEAM -->
+        <!-- BEAM SECTION -->
         <div id="beam-section" class="component-section">
             <h2 style="font-weight:400;">📦 Beam BBS</h2>
             <div class="element-list">
@@ -478,11 +212,11 @@
             </div>
             <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-beam">B101</span></span></div>
             <div class="input-grid">
-                <div class="input-group"><label>Width</label><input id="bw" value="300"></div>
-                <div class="input-group"><label>Depth</label><input id="bd" value="380"></div>
-                <div class="input-group"><label>Span</label><input id="bSpan" value="2500"></div>
-                <div class="input-group"><label>Cover</label><input id="bCov" value="25"></div>
-                <div class="input-group"><label>Ld</label><input id="bLd" value="600"></div>
+                <div class="input-group"><label id="bw-label">Width (mm)</label><input id="bw" value="300"></div>
+                <div class="input-group"><label id="bd-label">Depth (mm)</label><input id="bd" value="380"></div>
+                <div class="input-group"><label id="bSpan-label">Span (mm)</label><input id="bSpan" value="2500"></div>
+                <div class="input-group"><label id="bCov-label">Cover (mm)</label><input id="bCov" value="25"></div>
+                <div class="input-group"><label id="bLd-label">Ld (mm)</label><input id="bLd" value="600"></div>
             </div>
             <h3 style="font-weight:400;">⬇️ Bottom</h3>
             <div class="input-grid">
@@ -500,23 +234,24 @@
             <div class="input-grid">
                 <div class="input-group"><label>Support dia</label><select id="bExtraSupDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
                 <div class="input-group"><label>No.</label><input id="bExtraSupQty" value="2"></div>
-                <div class="input-group"><label>L/4 len</label><input id="bExtraSupLen" value="625"></div>
+                <div class="input-group"><label id="bExtraSupLen-label">L/4 len (mm)</label><input id="bExtraSupLen" value="625"></div>
                 <div class="input-group"><label>Mid dia</label><select id="bExtraMidDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
                 <div class="input-group"><label>No.</label><input id="bExtraMidQty" value="2"></div>
-                <div class="input-group"><label>L/4 len</label><input id="bExtraMidLen" value="625"></div>
+                <div class="input-group"><label id="bExtraMidLen-label">L/4 len (mm)</label><input id="bExtraMidLen" value="625"></div>
             </div>
             <h3 style="font-weight:400;">🌀 Stirrups</h3>
             <div class="input-grid">
                 <div class="input-group"><label>Dia</label><select id="bStirDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>Zone‑A sp</label><input id="bStirSpA" value="150"></div>
-                <div class="input-group"><label>Zone‑B sp</label><input id="bStirSpB" value="250"></div>
+                <div class="input-group"><label id="bStirSpA-label">Zone‑A sp (mm)</label><input id="bStirSpA" value="150"></div>
+                <div class="input-group"><label id="bStirSpB-label">Zone‑B sp (mm)</label><input id="bStirSpB" value="250"></div>
             </div>
             <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveBeam">SAVE</button><button class="btn-calc" id="calcBeam">GENERATE</button></div>
             <div class="chart-container"><canvas id="beamChart"></canvas></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Ø</th><th>Nos.</th><th>Cut(m)</th><th>Total(m)</th><th>Wt(kg)</th></tr></thead><tbody id="beamBody"></tbody></table><div class="summary-card" id="beamSummary"></div></div>
+            <div id="beamDiaSummary" class="dia-summary"></div>
+            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Ø</th><th>Nos.</th><th id="cutHeaderBeam">Cut(m)</th><th id="totalHeaderBeam">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="beamBody"></tbody></table><div class="summary-card" id="beamSummary"></div></div>
         </div>
 
-        <!-- SLAB -->
+        <!-- SLAB SECTION -->
         <div id="slab-section" class="component-section">
             <h2 style="font-weight:400;">🧱 Slab BBS</h2>
             <div class="element-list">
@@ -529,20 +264,21 @@
             </div>
             <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-slab">S1</span></span></div>
             <div class="input-grid">
-                <div class="input-group"><label>Lx</label><input id="sL" value="5000"></div>
-                <div class="input-group"><label>Ly</label><input id="sW" value="5000"></div>
-                <div class="input-group"><label>Beam width</label><input id="sBeam" value="300"></div>
-                <div class="input-group"><label>Cover</label><input id="sCov" value="20"></div>
+                <div class="input-group"><label id="sL-label">Lx (mm)</label><input id="sL" value="5000"></div>
+                <div class="input-group"><label id="sW-label">Ly (mm)</label><input id="sW" value="5000"></div>
+                <div class="input-group"><label id="sBeam-label">Beam width (mm)</label><input id="sBeam" value="300"></div>
+                <div class="input-group"><label id="sCov-label">Cover (mm)</label><input id="sCov" value="20"></div>
                 <div class="input-group"><label>Main dia</label><select id="sMainDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>Main sp</label><input id="sMainSp" value="200"></div>
+                <div class="input-group"><label id="sMainSp-label">Main sp (mm)</label><input id="sMainSp" value="200"></div>
                 <div class="input-group"><label>Extra dia</label><select id="sExtraDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>Extra sp</label><input id="sExtraSp" value="125"></div>
-                <div class="input-group"><label>Extra len</label><input id="sExtraLen" value="1500"></div>
+                <div class="input-group"><label id="sExtraSp-label">Extra sp (mm)</label><input id="sExtraSp" value="125"></div>
+                <div class="input-group"><label id="sExtraLen-label">Extra len (mm)</label><input id="sExtraLen" value="1500"></div>
                 <div class="input-group"><label>Top dia</label><select id="sTopDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
             </div>
             <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveSlab">SAVE</button><button class="btn-calc" id="calcSlab">GENERATE</button></div>
             <div class="chart-container"><canvas id="slabChart"></canvas></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Description</th><th>Ø</th><th>Nos</th><th>Cut(m)</th><th>Total(m)</th><th>Wt(kg)</th></tr></thead><tbody id="slabBody"></tbody></table><div class="summary-card" id="slabSummary"></div></div>
+            <div id="slabDiaSummary" class="dia-summary"></div>
+            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Description</th><th>Ø</th><th>Nos</th><th id="cutHeaderSlab">Cut(m)</th><th id="totalHeaderSlab">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="slabBody"></tbody></table><div class="summary-card" id="slabSummary"></div></div>
         </div>
 
         <!-- GLOBAL SUMMARY -->
@@ -562,7 +298,7 @@
 
 <script>
 (function() {
-    // ----- data -----
+    // ----- data (stored in mm) -----
     let footingDesigns = { 'F1': { L:2000, W:1500, D:300, cov:50, matType:'double', botXdia:12, botXsp:150, botYdia:12, botYsp:150, topXdia:12, topXsp:150, topYdia:12, topYsp:150, count:1 } };
     let columnDesigns = { 'C1': { colX:300, colY:230, H:5700, cov:40, Ld:800, cornerDia:16, cornerQty:4, middleDia:12, middleQty:4, tieDia:8, spA:150, spB:250, zoneALen:1000, count:1 } };
     let beamDesigns = { 'B101': { bw:300, bd:380, span:2500, cov:25, Ld:600, botDia:12, botQty:2, crankDia:12, crankQty:2, topDia:10, topQty:2, extraSupDia:12, extraSupQty:2, extraSupLen:625, extraMidDia:12, extraMidQty:2, extraMidLen:625, stirDia:8, spA:150, spB:250, count:1 } };
@@ -575,9 +311,428 @@
     let footingHTML='', columnHTML='', beamHTML='', slabHTML='';
     let footingWt=0, columnWt=0, beamWt=0, slabWt=0;
 
-    const uw = d => d*d/162;
+    // ----- UNIT CONVERSION -----
+    let currentUnit = 'mm';
+    const MM_PER_FT = 304.8;
+    const FT_PER_MM = 1 / 304.8;
+    const BAR_LENGTH = 12000; // 12m standard bar length in mm
+
+    function mmToFt(mm) { return mm * FT_PER_MM; }
+    function ftToMm(ft) { return ft * MM_PER_FT; }
+
+    function formatInputValue(mmValue) {
+        if (currentUnit === 'ft' || currentUnit === 'ftin') return mmToFt(mmValue).toFixed(3);
+        return mmValue.toFixed(0);
+    }
+
+    function parseInputValue(str) {
+        let val = parseFloat(str);
+        if (isNaN(val)) val = 0;
+        if (currentUnit === 'ft' || currentUnit === 'ftin') return ftToMm(val);
+        return val;
+    }
+
+    function formatCutLength(mmValue) {
+        if (currentUnit === 'ft') return mmToFt(mmValue).toFixed(3) + ' ft';
+        else if (currentUnit === 'ftin') {
+            let totalFt = mmToFt(mmValue);
+            let ft = Math.floor(totalFt);
+            let inches = ((totalFt - ft) * 12).toFixed(2);
+            if (inches === '12.00') { ft++; inches = '0.00'; }
+            return ft + "' " + inches + '"';
+        }
+        return (mmValue / 1000).toFixed(3) + ' m';
+    }
+
+    function formatTotalLength(mmValue) {
+        if (currentUnit === 'ft') return mmToFt(mmValue).toFixed(3) + ' ft';
+        else if (currentUnit === 'ftin') {
+            let totalFt = mmToFt(mmValue);
+            let ft = Math.floor(totalFt);
+            let inches = ((totalFt - ft) * 12).toFixed(2);
+            if (inches === '12.00') { ft++; inches = '0.00'; }
+            return ft + "' " + inches + '"';
+        }
+        return (mmValue / 1000).toFixed(3) + ' m';
+    }
+
+    function calcBars12m(totalMm) {
+        return Math.ceil(totalMm / BAR_LENGTH);
+    }
+
+    function updateUnitLabelsAndHeaders() {
+        let unitLabel = currentUnit === 'mm' ? 'mm' : 'ft';
+        let cutUnit = currentUnit === 'mm' ? 'm' : (currentUnit === 'ft' ? 'ft' : 'ft-in');
+        document.querySelectorAll('[id$="-label"]').forEach(el => {
+            el.textContent = el.textContent.replace(/\(.*\)/, `(${unitLabel})`);
+        });
+        ['Footing','Column','Beam','Slab'].forEach(type => {
+            document.getElementById('cutHeader'+type).textContent = `Cut(${cutUnit})`;
+            document.getElementById('totalHeader'+type).textContent = `Total(${cutUnit})`;
+        });
+    }
+
     const r2 = v => Math.round(v*100)/100;
-    const r3 = v => Math.round(v*1000)/1000;
+    const uw = d => d*d/162;
+
+    // ----- LOAD FUNCTIONS -----
+    function loadFooting(name) {
+        if (!footingDesigns[name]) footingDesigns[name] = { ...footingDesigns['F1'] };
+        let d = footingDesigns[name];
+        document.getElementById('fL').value = formatInputValue(d.L);
+        document.getElementById('fW').value = formatInputValue(d.W);
+        document.getElementById('fD').value = formatInputValue(d.D);
+        document.getElementById('fCov').value = formatInputValue(d.cov);
+        document.getElementById('fMatType').value = d.matType;
+        document.getElementById('fBotXdia').value = d.botXdia;
+        document.getElementById('fBotXsp').value = formatInputValue(d.botXsp);
+        document.getElementById('fBotYdia').value = d.botYdia;
+        document.getElementById('fBotYsp').value = formatInputValue(d.botYsp);
+        document.getElementById('fTopXdia').value = d.topXdia;
+        document.getElementById('fTopXsp').value = formatInputValue(d.topXsp);
+        document.getElementById('fTopYdia').value = d.topYdia;
+        document.getElementById('fTopYsp').value = formatInputValue(d.topYsp);
+        document.getElementById('footing-count').value = d.count||1;
+        document.getElementById('current-footing').textContent = name;
+    }
+
+    function loadColumn(name) {
+        if (!columnDesigns[name]) columnDesigns[name] = { ...columnDesigns['C1'] };
+        let d = columnDesigns[name];
+        document.getElementById('colX').value = formatInputValue(d.colX);
+        document.getElementById('colY').value = formatInputValue(d.colY);
+        document.getElementById('colH').value = formatInputValue(d.H);
+        document.getElementById('colCov').value = formatInputValue(d.cov);
+        document.getElementById('colLd').value = formatInputValue(d.Ld);
+        document.getElementById('colCornerDia').value = d.cornerDia;
+        document.getElementById('colCornerQty').value = d.cornerQty;
+        document.getElementById('colMiddleDia').value = d.middleDia;
+        document.getElementById('colMiddleQty').value = d.middleQty;
+        document.getElementById('colTieDia').value = d.tieDia;
+        document.getElementById('colTieSpA').value = formatInputValue(d.spA);
+        document.getElementById('colTieSpB').value = formatInputValue(d.spB);
+        document.getElementById('colZoneALen').value = formatInputValue(d.zoneALen);
+        document.getElementById('column-count').value = d.count||1;
+        document.getElementById('current-column').textContent = name;
+    }
+
+    function loadBeam(name) {
+        if (!beamDesigns[name]) beamDesigns[name] = { ...beamDesigns['B101'] };
+        let d = beamDesigns[name];
+        document.getElementById('bw').value = formatInputValue(d.bw);
+        document.getElementById('bd').value = formatInputValue(d.bd);
+        document.getElementById('bSpan').value = formatInputValue(d.span);
+        document.getElementById('bCov').value = formatInputValue(d.cov);
+        document.getElementById('bLd').value = formatInputValue(d.Ld);
+        document.getElementById('bBotDia').value = d.botDia;
+        document.getElementById('bBotQty').value = d.botQty;
+        document.getElementById('bCrankDia').value = d.crankDia;
+        document.getElementById('bCrankQty').value = d.crankQty;
+        document.getElementById('bTopDia').value = d.topDia;
+        document.getElementById('bTopQty').value = d.topQty;
+        document.getElementById('bExtraSupDia').value = d.extraSupDia;
+        document.getElementById('bExtraSupQty').value = d.extraSupQty;
+        document.getElementById('bExtraSupLen').value = formatInputValue(d.extraSupLen);
+        document.getElementById('bExtraMidDia').value = d.extraMidDia;
+        document.getElementById('bExtraMidQty').value = d.extraMidQty;
+        document.getElementById('bExtraMidLen').value = formatInputValue(d.extraMidLen);
+        document.getElementById('bStirDia').value = d.stirDia;
+        document.getElementById('bStirSpA').value = formatInputValue(d.spA);
+        document.getElementById('bStirSpB').value = formatInputValue(d.spB);
+        document.getElementById('beam-count').value = d.count||1;
+        document.getElementById('current-beam').textContent = name;
+    }
+
+    function loadSlab(name) {
+        if (!slabDesigns[name]) slabDesigns[name] = { ...slabDesigns['S1'] };
+        let d = slabDesigns[name];
+        document.getElementById('sL').value = formatInputValue(d.L);
+        document.getElementById('sW').value = formatInputValue(d.W);
+        document.getElementById('sBeam').value = formatInputValue(d.beam);
+        document.getElementById('sCov').value = formatInputValue(d.cov);
+        document.getElementById('sMainDia').value = d.mainDia;
+        document.getElementById('sMainSp').value = formatInputValue(d.mainSp);
+        document.getElementById('sExtraDia').value = d.extraDia;
+        document.getElementById('sExtraSp').value = formatInputValue(d.extraSp);
+        document.getElementById('sExtraLen').value = formatInputValue(d.extraLen);
+        document.getElementById('sTopDia').value = d.topDia;
+        document.getElementById('slab-count').value = d.count||1;
+        document.getElementById('current-slab').textContent = name;
+    }
+
+    // ----- SAVE FUNCTIONS -----
+    function saveCurrentFooting() {
+        let name = currentFooting;
+        footingDesigns[name] = {
+            L: parseInputValue(fL.value), W: parseInputValue(fW.value), D: parseInputValue(fD.value), cov: parseInputValue(fCov.value), matType: fMatType.value,
+            botXdia: +fBotXdia.value, botXsp: parseInputValue(fBotXsp.value), botYdia: +fBotYdia.value, botYsp: parseInputValue(fBotYsp.value),
+            topXdia: +fTopXdia.value, topXsp: parseInputValue(fTopXsp.value), topYdia: +fTopYdia.value, topYsp: parseInputValue(fTopYsp.value),
+            count: +document.getElementById('footing-count').value
+        };
+    }
+    function saveCurrentColumn() {
+        let name = currentColumn;
+        columnDesigns[name] = {
+            colX: parseInputValue(colX.value), colY: parseInputValue(colY.value), H: parseInputValue(colH.value), cov: parseInputValue(colCov.value), Ld: parseInputValue(colLd.value),
+            cornerDia: +colCornerDia.value, cornerQty: +colCornerQty.value,
+            middleDia: +colMiddleDia.value, middleQty: +colMiddleQty.value,
+            tieDia: +colTieDia.value, spA: parseInputValue(colTieSpA.value), spB: parseInputValue(colTieSpB.value), zoneALen: parseInputValue(colZoneALen.value),
+            count: +document.getElementById('column-count').value
+        };
+    }
+    function saveCurrentBeam() {
+        let name = currentBeam;
+        beamDesigns[name] = {
+            bw: parseInputValue(bw.value), bd: parseInputValue(bd.value), span: parseInputValue(bSpan.value), cov: parseInputValue(bCov.value), Ld: parseInputValue(bLd.value),
+            botDia: +bBotDia.value, botQty: +bBotQty.value, crankDia: +bCrankDia.value, crankQty: +bCrankQty.value,
+            topDia: +bTopDia.value, topQty: +bTopQty.value,
+            extraSupDia: +bExtraSupDia.value, extraSupQty: +bExtraSupQty.value, extraSupLen: parseInputValue(bExtraSupLen.value),
+            extraMidDia: +bExtraMidDia.value, extraMidQty: +bExtraMidQty.value, extraMidLen: parseInputValue(bExtraMidLen.value),
+            stirDia: +bStirDia.value, spA: parseInputValue(bStirSpA.value), spB: parseInputValue(bStirSpB.value),
+            count: +document.getElementById('beam-count').value
+        };
+    }
+    function saveCurrentSlab() {
+        let name = currentSlab;
+        slabDesigns[name] = {
+            L: parseInputValue(sL.value), W: parseInputValue(sW.value), beam: parseInputValue(sBeam.value), cov: parseInputValue(sCov.value),
+            mainDia: +sMainDia.value, mainSp: parseInputValue(sMainSp.value),
+            extraDia: +sExtraDia.value, extraSp: parseInputValue(sExtraSp.value), extraLen: parseInputValue(sExtraLen.value),
+            topDia: +sTopDia.value, count: +document.getElementById('slab-count').value
+        };
+    }
+
+    // ----- CALCULATION FUNCTIONS with Bars(12m) -----
+    function calculateFooting() {
+        saveCurrentFooting();
+        let totalWt=0, rows='', diaCount={};
+        footings.forEach(f => {
+            let d = footingDesigns[f]; if (!d) return;
+            let cnt = d.count||1, L=d.L, W=d.W, D=d.D, cov=d.cov, mat=d.matType;
+            let calc = (len, perp, dia, sp) => {
+                let bar = len-2*cov, bend = 2*(D-2*cov);
+                let cut = bar+bend-2*2*dia;
+                let nos = Math.floor((perp-2*cov)/sp)+1;
+                let total = nos*cut*cnt;
+                let wt = nos*cut/1000*uw(dia)*cnt;
+                diaCount[dia] = (diaCount[dia]||0) + nos*cnt;
+                return { cut, nos, total, wt, bars12m: calcBars12m(total) };
+            };
+            let bx = calc(L, W, d.botXdia, d.botXsp);
+            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>X</td><td>${d.botXdia}</td><td>${bx.nos}</td><td>${formatCutLength(bx.cut)}</td><td>${formatTotalLength(bx.total)}</td><td>${bx.bars12m}</td><td>${r2(bx.wt)}</td></tr>`;
+            totalWt += bx.wt;
+            let by = calc(W, L, d.botYdia, d.botYsp);
+            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>Y</td><td>${d.botYdia}</td><td>${by.nos}</td><td>${formatCutLength(by.cut)}</td><td>${formatTotalLength(by.total)}</td><td>${by.bars12m}</td><td>${r2(by.wt)}</td></tr>`;
+            totalWt += by.wt;
+            if (mat==='double') {
+                let tx = calc(L, W, d.topXdia, d.topXsp);
+                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>X</td><td>${d.topXdia}</td><td>${tx.nos}</td><td>${formatCutLength(tx.cut)}</td><td>${formatTotalLength(tx.total)}</td><td>${tx.bars12m}</td><td>${r2(tx.wt)}</td></tr>`;
+                totalWt += tx.wt;
+                let ty = calc(W, L, d.topYdia, d.topYsp);
+                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>Y</td><td>${d.topYdia}</td><td>${ty.nos}</td><td>${formatCutLength(ty.cut)}</td><td>${formatTotalLength(ty.total)}</td><td>${ty.bars12m}</td><td>${r2(ty.wt)}</td></tr>`;
+                totalWt += ty.wt;
+            }
+        });
+        footingWt = totalWt;
+        document.getElementById('footingBody').innerHTML = rows;
+        document.getElementById('footingSummary').innerHTML = `<span>🧾 Total footing steel: ${r2(footingWt)} kg</span>`;
+        updateDiaSummary('footing', diaCount);
+        updateFootingChart(diaCount);
+        captureFooting(); updateGlobal();
+    }
+
+    function calculateColumn() {
+        saveCurrentColumn();
+        let totalWt=0, rows='', diaCount={};
+        columns.forEach(c => {
+            let d = columnDesigns[c]; if (!d) return;
+            let cnt = d.count||1, H=d.H, cov=d.cov, X=d.colX, Y=d.colY;
+            let longCut = H;
+            let cornerTot = d.cornerQty*longCut*cnt;
+            let cornerWt = cornerTot/1000*uw(d.cornerDia);
+            diaCount[d.cornerDia] = (diaCount[d.cornerDia]||0) + d.cornerQty*cnt;
+            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Corner</td><td>—</td><td>${d.cornerDia}</td><td>${d.cornerQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(cornerTot)}</td><td>${calcBars12m(cornerTot)}</td><td>${r2(cornerWt)}</td></tr>`;
+            totalWt += cornerWt;
+            let middleTot = d.middleQty*longCut*cnt;
+            let middleWt = middleTot/1000*uw(d.middleDia);
+            diaCount[d.middleDia] = (diaCount[d.middleDia]||0) + d.middleQty*cnt;
+            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Middle</td><td>—</td><td>${d.middleDia}</td><td>${d.middleQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(middleTot)}</td><td>${calcBars12m(middleTot)}</td><td>${r2(middleWt)}</td></tr>`;
+            totalWt += middleWt;
+            let a = X-2*cov, b = Y-2*cov;
+            let peri = 2*(a+b), hook = 2*12*d.tieDia, bend = 3*2*d.tieDia+2*3*d.tieDia;
+            let tieCut = peri+hook-bend;
+            let zoneA = Math.min(d.zoneALen, H/3);
+            let zoneACnt = Math.floor(zoneA/d.spA)+1;
+            let zoneB = H-2*zoneA;
+            let zoneBCnt = zoneB>0 ? Math.floor(zoneB/d.spB)-1 : 0; if (zoneBCnt<0) zoneBCnt=0;
+            let tieNos = zoneACnt*2 + zoneBCnt;
+            let tieTot = tieNos*tieCut*cnt;
+            let tieWt = tieTot/1000*uw(d.tieDia);
+            diaCount[d.tieDia] = (diaCount[d.tieDia]||0) + tieNos*cnt;
+            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Ties</td><td>A+B</td><td>${d.tieDia}</td><td>${tieNos}</td><td>${formatCutLength(tieCut)}</td><td>${formatTotalLength(tieTot)}</td><td>${calcBars12m(tieTot)}</td><td>${r2(tieWt)}</td></tr>`;
+            totalWt += tieWt;
+        });
+        columnWt = totalWt;
+        document.getElementById('columnBody').innerHTML = rows;
+        document.getElementById('columnSummary').innerHTML = `<span>🧾 Total column steel: ${r2(columnWt)} kg</span>`;
+        updateDiaSummary('column', diaCount);
+        updateColumnChart(diaCount);
+        captureColumn(); updateGlobal();
+    }
+
+    function calculateBeam() {
+        saveCurrentBeam();
+        let totalWt=0, rows='', diaCount={};
+        beams.forEach(b => {
+            let d = beamDesigns[b]; if (!d) return;
+            let cnt = d.count||1;
+            let bottomCut = d.span+2*d.Ld-2*d.cov;
+            let botTot = d.botQty*bottomCut*cnt;
+            let botWt = botTot/1000*uw(d.botDia);
+            diaCount[d.botDia] = (diaCount[d.botDia]||0) + d.botQty*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Bottom str</td><td>${d.botDia}</td><td>${d.botQty}</td><td>${formatCutLength(bottomCut)}</td><td>${formatTotalLength(botTot)}</td><td>${calcBars12m(botTot)}</td><td>${r2(botWt)}</td></tr>`;
+            totalWt += botWt;
+            let crankH = d.bd-2*d.cov;
+            let crankCut = d.span+2*d.Ld-2*d.cov+2*0.42*crankH;
+            let crankTot = d.crankQty*crankCut*cnt;
+            let crankWt = crankTot/1000*uw(d.crankDia);
+            diaCount[d.crankDia] = (diaCount[d.crankDia]||0) + d.crankQty*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Cranked</td><td>${d.crankDia}</td><td>${d.crankQty}</td><td>${formatCutLength(crankCut)}</td><td>${formatTotalLength(crankTot)}</td><td>${calcBars12m(crankTot)}</td><td>${r2(crankWt)}</td></tr>`;
+            totalWt += crankWt;
+            let topCut = d.span+2*d.Ld-2*d.cov;
+            let topTot = d.topQty*topCut*cnt;
+            let topWt = topTot/1000*uw(d.topDia);
+            diaCount[d.topDia] = (diaCount[d.topDia]||0) + d.topQty*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Top</td><td>${d.topDia}</td><td>${d.topQty}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
+            totalWt += topWt;
+            let supCut = d.extraSupLen-d.cov;
+            let supTot = d.extraSupQty*2*supCut*cnt;
+            let supWt = supTot/1000*uw(d.extraSupDia);
+            diaCount[d.extraSupDia] = (diaCount[d.extraSupDia]||0) + d.extraSupQty*2*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra sup</td><td>${d.extraSupDia}</td><td>${d.extraSupQty*2}</td><td>${formatCutLength(supCut)}</td><td>${formatTotalLength(supTot)}</td><td>${calcBars12m(supTot)}</td><td>${r2(supWt)}</td></tr>`;
+            totalWt += supWt;
+            let midCut = d.extraMidLen-d.cov;
+            let midTot = d.extraMidQty*midCut*cnt;
+            let midWt = midTot/1000*uw(d.extraMidDia);
+            diaCount[d.extraMidDia] = (diaCount[d.extraMidDia]||0) + d.extraMidQty*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra mid</td><td>${d.extraMidDia}</td><td>${d.extraMidQty}</td><td>${formatCutLength(midCut)}</td><td>${formatTotalLength(midTot)}</td><td>${calcBars12m(midTot)}</td><td>${r2(midWt)}</td></tr>`;
+            totalWt += midWt;
+            let aa = d.bw-2*d.cov, bb = d.bd-2*d.cov;
+            let peri = 2*(aa+bb), hook = 2*12*d.stirDia, bend = 3*2*d.stirDia+2*3*d.stirDia;
+            let stirCut = peri+hook-bend;
+            let zoneA = d.span/4, zoneB = d.span/2;
+            let cntA = Math.floor(zoneA/d.spA)+1;
+            let cntB = Math.floor(zoneB/d.spB)-1; if (cntB<0) cntB=0;
+            let stirNos = cntA*2+cntB;
+            let stirTot = stirNos*stirCut*cnt;
+            let stirWt = stirTot/1000*uw(d.stirDia);
+            diaCount[d.stirDia] = (diaCount[d.stirDia]||0) + stirNos*cnt;
+            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Stirrups</td><td>${d.stirDia}</td><td>${stirNos}</td><td>${formatCutLength(stirCut)}</td><td>${formatTotalLength(stirTot)}</td><td>${calcBars12m(stirTot)}</td><td>${r2(stirWt)}</td></tr>`;
+            totalWt += stirWt;
+        });
+        beamWt = totalWt;
+        document.getElementById('beamBody').innerHTML = rows;
+        document.getElementById('beamSummary').innerHTML = `<span>🧾 Total beam steel: ${r2(beamWt)} kg</span>`;
+        updateDiaSummary('beam', diaCount);
+        updateBeamChart(diaCount);
+        captureBeam(); updateGlobal();
+    }
+
+    function calculateSlab() {
+        saveCurrentSlab();
+        let totalWt=0, rows='', diaCount={};
+        slabs.forEach(s => {
+            let d = slabDesigns[s]; if (!d) return;
+            let cnt = d.count||1;
+            let mainNos = Math.floor((d.L-d.beam)/d.mainSp)+1;
+            let mainCut = d.L-2*d.cov;
+            let mainTot = mainNos*mainCut*cnt;
+            let mainWt = mainTot/1000*uw(d.mainDia);
+            diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
+            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Main X</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(mainTot)}</td><td>${calcBars12m(mainTot)}</td><td>${r2(mainWt)}</td></tr>`;
+            totalWt += mainWt;
+            let distTot = mainNos*mainCut*cnt;
+            let distWt = distTot/1000*uw(d.mainDia);
+            diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
+            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Dist Y</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(distTot)}</td><td>${calcBars12m(distTot)}</td><td>${r2(distWt)}</td></tr>`;
+            totalWt += distWt;
+            let extraPerSide = Math.floor((d.L-d.beam)/d.extraSp)+1;
+            let extraCut = d.extraLen-d.cov;
+            let extraTot = extraPerSide*4*extraCut*cnt;
+            let extraWt = extraTot/1000*uw(d.extraDia);
+            diaCount[d.extraDia] = (diaCount[d.extraDia]||0) + extraPerSide*4*cnt;
+            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Extra</td><td>${d.extraDia}</td><td>${extraPerSide*4}</td><td>${formatCutLength(extraCut)}</td><td>${formatTotalLength(extraTot)}</td><td>${calcBars12m(extraTot)}</td><td>${r2(extraWt)}</td></tr>`;
+            totalWt += extraWt;
+            let topPerSide = Math.floor((d.extraLen-d.beam)/d.extraSp)+1; if (topPerSide<0) topPerSide=0;
+            let topCut = d.L-2*d.cov;
+            let topTot = topPerSide*4*topCut*cnt;
+            let topWt = topTot/1000*uw(d.topDia);
+            diaCount[d.topDia] = (diaCount[d.topDia]||0) + topPerSide*4*cnt;
+            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Top dist</td><td>${d.topDia}</td><td>${topPerSide*4}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
+            totalWt += topWt;
+        });
+        slabWt = totalWt;
+        document.getElementById('slabBody').innerHTML = rows;
+        document.getElementById('slabSummary').innerHTML = `<span>🧾 Total slab steel: ${r2(slabWt)} kg</span>`;
+        updateDiaSummary('slab', diaCount);
+        updateSlabChart(diaCount);
+        captureSlab(); updateGlobal();
+    }
+
+    // Update diameter summary below chart
+    function updateDiaSummary(type, diaCount) {
+        let html = '<strong>📊 Bar Count by Diameter:</strong> ';
+        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
+        diams.forEach(d => {
+            html += `<span class="dia-item">Ø${d}mm: <strong>${diaCount[d]} bars</strong></span>`;
+        });
+        document.getElementById(type+'DiaSummary').innerHTML = html;
+    }
+
+    // Chart functions with accurate bar data
+    function updateFootingChart(diaCount) {
+        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
+        let qty = diams.map(d=>diaCount[d]);
+        if (footingChart) footingChart.destroy();
+        footingChart = new Chart(document.getElementById('footingChart'), {
+            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
+                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
+            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
+        });
+    }
+
+    function updateColumnChart(diaCount) {
+        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
+        let qty = diams.map(d=>diaCount[d]);
+        if (columnChart) columnChart.destroy();
+        columnChart = new Chart(document.getElementById('columnChart'), {
+            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
+                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
+            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
+        });
+    }
+
+    function updateBeamChart(diaCount) {
+        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
+        let qty = diams.map(d=>diaCount[d]);
+        if (beamChart) beamChart.destroy();
+        beamChart = new Chart(document.getElementById('beamChart'), {
+            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
+                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
+            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
+        });
+    }
+
+    function updateSlabChart(diaCount) {
+        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
+        let qty = diams.map(d=>diaCount[d]);
+        if (slabChart) slabChart.destroy();
+        slabChart = new Chart(document.getElementById('slabChart'), {
+            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
+                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
+            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
+        });
+    }
 
     function captureFooting() { footingHTML = document.getElementById('footingResult').innerHTML; }
     function captureColumn() { columnHTML = document.querySelector('#column-section .results-area').innerHTML; }
@@ -603,102 +758,36 @@
         document.getElementById('slab-tags').innerHTML = slabs.map(s => `<div class="element-tag ${s===currentSlab?'selected':''}" data-slab="${s}"><span>${s}</span><button class="remove-tag" data-type="slab" data-value="${s}">✕</button></div>`).join('');
     }
 
-    function loadFooting(name) {
-        if (!footingDesigns[name]) footingDesigns[name] = { ...footingDesigns['F1'] };
-        let d = footingDesigns[name];
-        document.getElementById('fL').value = d.L; document.getElementById('fW').value = d.W;
-        document.getElementById('fD').value = d.D; document.getElementById('fCov').value = d.cov;
-        document.getElementById('fMatType').value = d.matType;
-        document.getElementById('fBotXdia').value = d.botXdia; document.getElementById('fBotXsp').value = d.botXsp;
-        document.getElementById('fBotYdia').value = d.botYdia; document.getElementById('fBotYsp').value = d.botYsp;
-        document.getElementById('fTopXdia').value = d.topXdia; document.getElementById('fTopXsp').value = d.topXsp;
-        document.getElementById('fTopYdia').value = d.topYdia; document.getElementById('fTopYsp').value = d.topYsp;
-        document.getElementById('footing-count').value = d.count||1;
-        document.getElementById('current-footing').textContent = name;
-    }
-    function loadColumn(name) {
-        if (!columnDesigns[name]) columnDesigns[name] = { ...columnDesigns['C1'] };
-        let d = columnDesigns[name];
-        document.getElementById('colX').value = d.colX; document.getElementById('colY').value = d.colY;
-        document.getElementById('colH').value = d.H; document.getElementById('colCov').value = d.cov;
-        document.getElementById('colLd').value = d.Ld; document.getElementById('colCornerDia').value = d.cornerDia;
-        document.getElementById('colCornerQty').value = d.cornerQty; document.getElementById('colMiddleDia').value = d.middleDia;
-        document.getElementById('colMiddleQty').value = d.middleQty; document.getElementById('colTieDia').value = d.tieDia;
-        document.getElementById('colTieSpA').value = d.spA; document.getElementById('colTieSpB').value = d.spB;
-        document.getElementById('colZoneALen').value = d.zoneALen; document.getElementById('column-count').value = d.count||1;
-        document.getElementById('current-column').textContent = name;
-    }
-    function loadBeam(name) {
-        if (!beamDesigns[name]) beamDesigns[name] = { ...beamDesigns['B101'] };
-        let d = beamDesigns[name];
-        document.getElementById('bw').value = d.bw; document.getElementById('bd').value = d.bd;
-        document.getElementById('bSpan').value = d.span; document.getElementById('bCov').value = d.cov;
-        document.getElementById('bLd').value = d.Ld; document.getElementById('bBotDia').value = d.botDia;
-        document.getElementById('bBotQty').value = d.botQty; document.getElementById('bCrankDia').value = d.crankDia;
-        document.getElementById('bCrankQty').value = d.crankQty; document.getElementById('bTopDia').value = d.topDia;
-        document.getElementById('bTopQty').value = d.topQty; document.getElementById('bExtraSupDia').value = d.extraSupDia;
-        document.getElementById('bExtraSupQty').value = d.extraSupQty; document.getElementById('bExtraSupLen').value = d.extraSupLen;
-        document.getElementById('bExtraMidDia').value = d.extraMidDia; document.getElementById('bExtraMidQty').value = d.extraMidQty;
-        document.getElementById('bExtraMidLen').value = d.extraMidLen; document.getElementById('bStirDia').value = d.stirDia;
-        document.getElementById('bStirSpA').value = d.spA; document.getElementById('bStirSpB').value = d.spB;
-        document.getElementById('beam-count').value = d.count||1; document.getElementById('current-beam').textContent = name;
-    }
-    function loadSlab(name) {
-        if (!slabDesigns[name]) slabDesigns[name] = { ...slabDesigns['S1'] };
-        let d = slabDesigns[name];
-        document.getElementById('sL').value = d.L; document.getElementById('sW').value = d.W;
-        document.getElementById('sBeam').value = d.beam; document.getElementById('sCov').value = d.cov;
-        document.getElementById('sMainDia').value = d.mainDia; document.getElementById('sMainSp').value = d.mainSp;
-        document.getElementById('sExtraDia').value = d.extraDia; document.getElementById('sExtraSp').value = d.extraSp;
-        document.getElementById('sExtraLen').value = d.extraLen; document.getElementById('sTopDia').value = d.topDia;
-        document.getElementById('slab-count').value = d.count||1; document.getElementById('current-slab').textContent = name;
-    }
-
-    document.getElementById('saveFooting').addEventListener('click', ()=>{
-        let name = currentFooting;
-        footingDesigns[name] = {
-            L:+fL.value, W:+fW.value, D:+fD.value, cov:+fCov.value, matType:fMatType.value,
-            botXdia:+fBotXdia.value, botXsp:+fBotXsp.value, botYdia:+fBotYdia.value, botYsp:+fBotYsp.value,
-            topXdia:+fTopXdia.value, topXsp:+fTopXsp.value, topYdia:+fTopYdia.value, topYsp:+fTopYsp.value,
-            count:+document.getElementById('footing-count').value
-        };
-        alert('Footing saved');
-    });
-    document.getElementById('saveColumn').addEventListener('click', ()=>{
-        let name = currentColumn;
-        columnDesigns[name] = {
-            colX:+colX.value, colY:+colY.value, H:+colH.value, cov:+colCov.value, Ld:+colLd.value,
-            cornerDia:+colCornerDia.value, cornerQty:+colCornerQty.value,
-            middleDia:+colMiddleDia.value, middleQty:+colMiddleQty.value,
-            tieDia:+colTieDia.value, spA:+colTieSpA.value, spB:+colTieSpB.value, zoneALen:+colZoneALen.value,
-            count:+document.getElementById('column-count').value
-        };
-        alert('Column saved');
-    });
-    document.getElementById('saveBeam').addEventListener('click', ()=>{
-        let name = currentBeam;
-        beamDesigns[name] = {
-            bw:+bw.value, bd:+bd.value, span:+bSpan.value, cov:+bCov.value, Ld:+bLd.value,
-            botDia:+bBotDia.value, botQty:+bBotQty.value, crankDia:+bCrankDia.value, crankQty:+bCrankQty.value,
-            topDia:+bTopDia.value, topQty:+bTopQty.value,
-            extraSupDia:+bExtraSupDia.value, extraSupQty:+bExtraSupQty.value, extraSupLen:+bExtraSupLen.value,
-            extraMidDia:+bExtraMidDia.value, extraMidQty:+bExtraMidQty.value, extraMidLen:+bExtraMidLen.value,
-            stirDia:+bStirDia.value, spA:+bStirSpA.value, spB:+bStirSpB.value,
-            count:+document.getElementById('beam-count').value
-        };
-        alert('Beam saved');
-    });
-    document.getElementById('saveSlab').addEventListener('click', ()=>{
-        let name = currentSlab;
-        slabDesigns[name] = {
-            L:+sL.value, W:+sW.value, beam:+sBeam.value, cov:+sCov.value,
-            mainDia:+sMainDia.value, mainSp:+sMainSp.value,
-            extraDia:+sExtraDia.value, extraSp:+sExtraSp.value, extraLen:+sExtraLen.value,
-            topDia:+sTopDia.value, count:+document.getElementById('slab-count').value
-        };
-        alert('Slab saved');
+    // Event Listeners
+    document.getElementById('unitSelect').addEventListener('change', function(e) {
+        currentUnit = e.target.value;
+        updateUnitLabelsAndHeaders();
+        if (currentFooting) loadFooting(currentFooting);
+        if (currentColumn) loadColumn(currentColumn);
+        if (currentBeam) loadBeam(currentBeam);
+        if (currentSlab) loadSlab(currentSlab);
+        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
     });
 
+    document.getElementById('saveFooting').addEventListener('click', ()=>{ saveCurrentFooting(); alert('Footing saved'); });
+    document.getElementById('saveColumn').addEventListener('click', ()=>{ saveCurrentColumn(); alert('Column saved'); });
+    document.getElementById('saveBeam').addEventListener('click', ()=>{ saveCurrentBeam(); alert('Beam saved'); });
+    document.getElementById('saveSlab').addEventListener('click', ()=>{ saveCurrentSlab(); alert('Slab saved'); });
+
+    document.getElementById('calcFooting').addEventListener('click', calculateFooting);
+    document.getElementById('calcColumn').addEventListener('click', calculateColumn);
+    document.getElementById('calcBeam').addEventListener('click', calculateBeam);
+    document.getElementById('calcSlab').addEventListener('click', calculateSlab);
+
+    // Tab switching
+    document.querySelectorAll('.comp-btn').forEach(btn => btn.addEventListener('click', function() {
+        document.querySelectorAll('.comp-btn').forEach(b=>b.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.component-section').forEach(s=>s.classList.remove('active'));
+        document.getElementById(this.dataset.comp+'-section').classList.add('active');
+    }));
+
+    // Add element functions
     document.getElementById('add-footing').addEventListener('click', ()=>{
         let inp = document.getElementById('new-footing-name');
         if (!inp.value.trim()) return;
@@ -709,7 +798,6 @@
         renderTags();
         currentFooting = name;
         loadFooting(name);
-        renderTags();
     });
     document.getElementById('add-column').addEventListener('click', ()=>{
         let inp = document.getElementById('new-column-name');
@@ -721,7 +809,6 @@
         renderTags();
         currentColumn = name;
         loadColumn(name);
-        renderTags();
     });
     document.getElementById('add-beam').addEventListener('click', ()=>{
         let inp = document.getElementById('new-beam-name');
@@ -733,7 +820,6 @@
         renderTags();
         currentBeam = name;
         loadBeam(name);
-        renderTags();
     });
     document.getElementById('add-slab').addEventListener('click', ()=>{
         let inp = document.getElementById('new-slab-name');
@@ -745,9 +831,9 @@
         renderTags();
         currentSlab = name;
         loadSlab(name);
-        renderTags();
     });
 
+    // Tag click and remove
     document.addEventListener('click', e => {
         if (e.target.closest('[data-footing]')) {
             let n = e.target.closest('[data-footing]').dataset.footing;
@@ -776,6 +862,7 @@
         }
     });
 
+    // Save/Load project
     document.getElementById('saveProjectBtn').addEventListener('click', ()=>{
         localStorage.setItem('kajalProj', JSON.stringify({footingDesigns,columnDesigns,beamDesigns,slabDesigns,footings,columns,beams,slabs,currentFooting,currentColumn,currentBeam,currentSlab}));
         alert('Project saved');
@@ -790,328 +877,25 @@
             currentFooting=p.currentFooting; currentColumn=p.currentColumn; currentBeam=p.currentBeam; currentSlab=p.currentSlab;
             renderTags();
             loadFooting(currentFooting); loadColumn(currentColumn); loadBeam(currentBeam); loadSlab(currentSlab);
-            document.getElementById('calcFooting').click(); document.getElementById('calcColumn').click();
-            document.getElementById('calcBeam').click(); document.getElementById('calcSlab').click();
+            calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
             alert('Loaded');
         } catch(e){ alert('Error'); }
     });
 
-    document.querySelectorAll('.comp-btn').forEach(btn => btn.addEventListener('click', function() {
-        document.querySelectorAll('.comp-btn').forEach(b=>b.classList.remove('active'));
-        this.classList.add('active');
-        document.querySelectorAll('.component-section').forEach(s=>s.classList.remove('active'));
-        document.getElementById(this.dataset.comp+'-section').classList.add('active');
-    }));
-
-    // ========== CALCULATIONS + CHARTS (ALL WORKING) ==========
-    document.getElementById('calcFooting').addEventListener('click', ()=>{
-        let totalWt=0, rows='';
-        footings.forEach(f => {
-            let d = footingDesigns[f]; if (!d) return;
-            let cnt = d.count||1, L=d.L, W=d.W, D=d.D, cov=d.cov, mat=d.matType;
-            let calc = (len, perp, dia, sp) => {
-                let bar = len-2*cov, bend = 2*(D-2*cov), cut = (bar+bend-2*2*dia)/1000;
-                let nos = Math.floor((perp-2*cov)/sp)+1;
-                return { cut, nos, total:nos*cut, wt:nos*cut*uw(dia) };
-            };
-            let bx = calc(L, W, d.botXdia, d.botXsp);
-            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>X</td><td>${d.botXdia}</td><td>${bx.nos}</td><td>${r3(bx.cut)}</td><td>${r3(bx.total*cnt)}</td><td>${r2(bx.wt*cnt)}</td></tr>`;
-            totalWt += bx.wt*cnt;
-            let by = calc(W, L, d.botYdia, d.botYsp);
-            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>Y</td><td>${d.botYdia}</td><td>${by.nos}</td><td>${r3(by.cut)}</td><td>${r3(by.total*cnt)}</td><td>${r2(by.wt*cnt)}</td></tr>`;
-            totalWt += by.wt*cnt;
-            if (mat==='double') {
-                let tx = calc(L, W, d.topXdia, d.topXsp);
-                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>X</td><td>${d.topXdia}</td><td>${tx.nos}</td><td>${r3(tx.cut)}</td><td>${r3(tx.total*cnt)}</td><td>${r2(tx.wt*cnt)}</td></tr>`;
-                totalWt += tx.wt*cnt;
-                let ty = calc(W, L, d.topYdia, d.topYsp);
-                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>Y</td><td>${d.topYdia}</td><td>${ty.nos}</td><td>${r3(ty.cut)}</td><td>${r3(ty.total*cnt)}</td><td>${r2(ty.wt*cnt)}</td></tr>`;
-                totalWt += ty.wt*cnt;
-            }
-        });
-        footingWt = totalWt;
-        document.getElementById('footingBody').innerHTML = rows;
-        document.getElementById('footingSummary').innerHTML = `<span>🧾 Total footing steel: ${r2(footingWt)} kg</span>`;
-        captureFooting(); updateGlobal();
-
-        let q = {};
-        footings.forEach(f => {
-            let d = footingDesigns[f]; if (!d) return;
-            let cnt = d.count||1;
-            let add = (dia, nos) => q[dia] = (q[dia]||0) + nos*cnt;
-            add(d.botXdia, Math.floor((d.L-2*d.cov)/d.botXsp)+1);
-            add(d.botYdia, Math.floor((d.W-2*d.cov)/d.botYsp)+1);
-            if (d.matType==='double') {
-                add(d.topXdia, Math.floor((d.L-2*d.cov)/d.topXsp)+1);
-                add(d.topYdia, Math.floor((d.W-2*d.cov)/d.topYsp)+1);
-            }
-        });
-        let diams = Object.keys(q).sort((a,b)=>a-b);
-        let qty = diams.map(d=>q[d]);
-        if (footingChart) footingChart.destroy();
-        footingChart = new Chart(document.getElementById('footingChart'), {
-            type:'bar',
-            data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' },
-                { label:'Cumulative %', data:qty.map((v,i,a)=>{let s=a.reduce((x,y)=>x+y,0); return s? a.slice(0,i+1).reduce((x,y)=>x+y,0)/s*100:0; }), type:'line', borderColor:'#1e2b3c', borderWidth:2, tension:0.3, yAxisID:'y1' }
-            ]},
-            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} }, scales:{ y:{ beginAtZero:true }, y1:{ beginAtZero:true, max:100, position:'right', grid:{drawOnChartArea:false} } } }
-        });
-    });
-
-    document.getElementById('calcColumn').addEventListener('click', ()=>{
-        let totalWt=0, rows='';
-        columns.forEach(c => {
-            let d = columnDesigns[c]; if (!d) return;
-            let cnt = d.count||1, H=d.H, cov=d.cov, Ld=d.Ld, X=d.colX, Y=d.colY;
-            let longCut = H/1000;
-            let cornerTot = d.cornerQty*longCut, cornerWt = cornerTot*uw(d.cornerDia);
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Corner</td><td>—</td><td>${d.cornerDia}</td><td>${d.cornerQty}</td><td>${r3(longCut)}</td><td>${r3(cornerTot*cnt)}</td><td>${r2(cornerWt*cnt)}</td></tr>`;
-            totalWt += cornerWt*cnt;
-            let middleTot = d.middleQty*longCut, middleWt = middleTot*uw(d.middleDia);
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Middle</td><td>—</td><td>${d.middleDia}</td><td>${d.middleQty}</td><td>${r3(longCut)}</td><td>${r3(middleTot*cnt)}</td><td>${r2(middleWt*cnt)}</td></tr>`;
-            totalWt += middleWt*cnt;
-            let a = X-2*cov, b = Y-2*cov;
-            let peri = 2*(a+b), hook = 2*12*d.tieDia, bend = 3*2*d.tieDia+2*3*d.tieDia;
-            let tieCut = (peri+hook-bend)/1000;
-            let zoneA = Math.min(d.zoneALen, H/3);
-            let zoneACnt = Math.floor(zoneA/d.spA)+1;
-            let zoneB = H-2*zoneA;
-            let zoneBCnt = zoneB>0 ? Math.floor(zoneB/d.spB)-1 : 0; if (zoneBCnt<0) zoneBCnt=0;
-            let tieNos = zoneACnt*2 + zoneBCnt;
-            let tieTot = tieNos*tieCut, tieWt = tieTot*uw(d.tieDia);
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Ties</td><td>A+B</td><td>${d.tieDia}</td><td>${tieNos}</td><td>${r3(tieCut)}</td><td>${r3(tieTot*cnt)}</td><td>${r2(tieWt*cnt)}</td></tr>`;
-            totalWt += tieWt*cnt;
-        });
-        columnWt = totalWt;
-        document.getElementById('columnBody').innerHTML = rows;
-        document.getElementById('columnSummary').innerHTML = `<span>🧾 Total column steel: ${r2(columnWt)} kg</span>`;
-        captureColumn(); updateGlobal();
-
-        // Column chart
-        let q = {};
-        columns.forEach(c => {
-            let d = columnDesigns[c]; if (!d) return;
-            let cnt = d.count||1;
-            q[d.cornerDia] = (q[d.cornerDia]||0) + d.cornerQty * cnt;
-            q[d.middleDia] = (q[d.middleDia]||0) + d.middleQty * cnt;
-            // ties count
-            let zoneA = Math.min(d.zoneALen, d.H/3);
-            let zoneACnt = Math.floor(zoneA/d.spA)+1;
-            let zoneB = d.H-2*zoneA;
-            let zoneBCnt = zoneB>0 ? Math.floor(zoneB/d.spB)-1 : 0; if (zoneBCnt<0) zoneBCnt=0;
-            let tieNos = zoneACnt*2 + zoneBCnt;
-            q[d.tieDia] = (q[d.tieDia]||0) + tieNos * cnt;
-        });
-        let diams = Object.keys(q).sort((a,b)=>a-b);
-        let qty = diams.map(d=>q[d]);
-        if (columnChart) columnChart.destroy();
-        columnChart = new Chart(document.getElementById('columnChart'), {
-            type:'bar',
-            data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' },
-                { label:'Cumulative %', data:qty.map((v,i,a)=>{let s=a.reduce((x,y)=>x+y,0); return s? a.slice(0,i+1).reduce((x,y)=>x+y,0)/s*100:0; }), type:'line', borderColor:'#1e2b3c', borderWidth:2, tension:0.3, yAxisID:'y1' }
-            ]},
-            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} }, scales:{ y:{ beginAtZero:true }, y1:{ beginAtZero:true, max:100, position:'right', grid:{drawOnChartArea:false} } } }
-        });
-    });
-
-    document.getElementById('calcBeam').addEventListener('click', ()=>{
-        let totalWt=0, rows='';
-        beams.forEach(b => {
-            let d = beamDesigns[b]; if (!d) return;
-            let cnt = d.count||1;
-            let bottomCut = (d.span+2*d.Ld-2*d.cov)/1000;
-            let crankH = d.bd-2*d.cov;
-            let crankCut = (d.span+2*d.Ld-2*d.cov+2*0.42*crankH)/1000;
-            let topCut = (d.span+2*d.Ld-2*d.cov)/1000;
-            let botTot = d.botQty*bottomCut, botWt = botTot*uw(d.botDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Bottom str</td><td>${d.botDia}</td><td>${d.botQty}</td><td>${r3(bottomCut)}</td><td>${r3(botTot*cnt)}</td><td>${r2(botWt*cnt)}</td></tr>`;
-            totalWt += botWt*cnt;
-            let crankTot = d.crankQty*crankCut, crankWt = crankTot*uw(d.crankDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Cranked</td><td>${d.crankDia}</td><td>${d.crankQty}</td><td>${r3(crankCut)}</td><td>${r3(crankTot*cnt)}</td><td>${r2(crankWt*cnt)}</td></tr>`;
-            totalWt += crankWt*cnt;
-            let topTot = d.topQty*topCut, topWt = topTot*uw(d.topDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Top</td><td>${d.topDia}</td><td>${d.topQty}</td><td>${r3(topCut)}</td><td>${r3(topTot*cnt)}</td><td>${r2(topWt*cnt)}</td></tr>`;
-            totalWt += topWt*cnt;
-            let supCut = (d.extraSupLen-d.cov)/1000;
-            let supTot = d.extraSupQty*2*supCut, supWt = supTot*uw(d.extraSupDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra sup</td><td>${d.extraSupDia}</td><td>${d.extraSupQty*2}</td><td>${r3(supCut)}</td><td>${r3(supTot*cnt)}</td><td>${r2(supWt*cnt)}</td></tr>`;
-            totalWt += supWt*cnt;
-            let midCut = (d.extraMidLen-d.cov)/1000;
-            let midTot = d.extraMidQty*midCut, midWt = midTot*uw(d.extraMidDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra mid</td><td>${d.extraMidDia}</td><td>${d.extraMidQty}</td><td>${r3(midCut)}</td><td>${r3(midTot*cnt)}</td><td>${r2(midWt*cnt)}</td></tr>`;
-            totalWt += midWt*cnt;
-            let a = d.bw-2*d.cov, bb = d.bd-2*d.cov;
-            let peri = 2*(a+bb), hook = 2*12*d.stirDia, bend = 3*2*d.stirDia+2*3*d.stirDia;
-            let stirCut = (peri+hook-bend)/1000;
-            let zoneA = d.span/4, zoneB = d.span/2;
-            let cntA = Math.floor(zoneA/d.spA)+1;
-            let cntB = Math.floor(zoneB/d.spB)-1; if (cntB<0) cntB=0;
-            let stirNos = cntA*2+cntB;
-            let stirTot = stirNos*stirCut, stirWt = stirTot*uw(d.stirDia);
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Stirrups</td><td>${d.stirDia}</td><td>${stirNos}</td><td>${r3(stirCut)}</td><td>${r3(stirTot*cnt)}</td><td>${r2(stirWt*cnt)}</td></tr>`;
-            totalWt += stirWt*cnt;
-        });
-        beamWt = totalWt;
-        document.getElementById('beamBody').innerHTML = rows;
-        document.getElementById('beamSummary').innerHTML = `<span>🧾 Total beam steel: ${r2(beamWt)} kg</span>`;
-        captureBeam(); updateGlobal();
-
-        // Beam chart
-        let q = {};
-        beams.forEach(b => {
-            let d = beamDesigns[b]; if (!d) return;
-            let cnt = d.count||1;
-            q[d.botDia] = (q[d.botDia]||0) + d.botQty * cnt;
-            q[d.crankDia] = (q[d.crankDia]||0) + d.crankQty * cnt;
-            q[d.topDia] = (q[d.topDia]||0) + d.topQty * cnt;
-            q[d.extraSupDia] = (q[d.extraSupDia]||0) + d.extraSupQty*2 * cnt;
-            q[d.extraMidDia] = (q[d.extraMidDia]||0) + d.extraMidQty * cnt;
-            let zoneA = d.span/4, zoneB = d.span/2;
-            let cntA = Math.floor(zoneA/d.spA)+1;
-            let cntB = Math.floor(zoneB/d.spB)-1; if (cntB<0) cntB=0;
-            let stirNos = cntA*2+cntB;
-            q[d.stirDia] = (q[d.stirDia]||0) + stirNos * cnt;
-        });
-        let diams = Object.keys(q).sort((a,b)=>a-b);
-        let qty = diams.map(d=>q[d]);
-        if (beamChart) beamChart.destroy();
-        beamChart = new Chart(document.getElementById('beamChart'), {
-            type:'bar',
-            data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' },
-                { label:'Cumulative %', data:qty.map((v,i,a)=>{let s=a.reduce((x,y)=>x+y,0); return s? a.slice(0,i+1).reduce((x,y)=>x+y,0)/s*100:0; }), type:'line', borderColor:'#1e2b3c', borderWidth:2, tension:0.3, yAxisID:'y1' }
-            ]},
-            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} }, scales:{ y:{ beginAtZero:true }, y1:{ beginAtZero:true, max:100, position:'right', grid:{drawOnChartArea:false} } } }
-        });
-    });
-
-    document.getElementById('calcSlab').addEventListener('click', ()=>{
-        let totalWt=0, rows='';
-        slabs.forEach(s => {
-            let d = slabDesigns[s]; if (!d) return;
-            let cnt = d.count||1;
-            let mainNos = Math.floor((d.L-d.beam)/d.mainSp)+1;
-            let mainCut = (d.L-2*d.cov)/1000;
-            let mainTot = mainNos*mainCut, mainWt = mainTot*uw(d.mainDia);
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Main X</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${r3(mainCut)}</td><td>${r3(mainTot*cnt)}</td><td>${r2(mainWt*cnt)}</td></tr>`;
-            totalWt += mainWt*cnt;
-            let distTot = mainNos*mainCut, distWt = distTot*uw(d.mainDia);
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Dist Y</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${r3(mainCut)}</td><td>${r3(distTot*cnt)}</td><td>${r2(distWt*cnt)}</td></tr>`;
-            totalWt += distWt*cnt;
-            let extraPerSide = Math.floor((d.L-d.beam)/d.extraSp)+1;
-            let extraCut = (d.extraLen-d.cov)/1000;
-            let extraXtot = extraPerSide*2*extraCut, extraYtot = extraPerSide*2*extraCut;
-            let extraWt = (extraXtot+extraYtot)*uw(d.extraDia);
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Extra</td><td>${d.extraDia}</td><td>${extraPerSide*4}</td><td>${r3(extraCut)}</td><td>${r3((extraXtot+extraYtot)*cnt)}</td><td>${r2(extraWt*cnt)}</td></tr>`;
-            totalWt += extraWt*cnt;
-            let topPerSide = Math.floor((d.extraLen-d.beam)/d.extraSp)+1; if (topPerSide<0) topPerSide=0;
-            let topCut = (d.L-2*d.cov)/1000;
-            let topXtot = topPerSide*2*topCut, topYtot = topPerSide*2*topCut;
-            let topWt = (topXtot+topYtot)*uw(d.topDia);
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Top dist</td><td>${d.topDia}</td><td>${topPerSide*4}</td><td>${r3(topCut)}</td><td>${r3((topXtot+topYtot)*cnt)}</td><td>${r2(topWt*cnt)}</td></tr>`;
-            totalWt += topWt*cnt;
-        });
-        slabWt = totalWt;
-        document.getElementById('slabBody').innerHTML = rows;
-        document.getElementById('slabSummary').innerHTML = `<span>🧾 Total slab steel: ${r2(slabWt)} kg</span>`;
-        captureSlab(); updateGlobal();
-
-        // Slab chart
-        let q = {};
-        slabs.forEach(s => {
-            let d = slabDesigns[s]; if (!d) return;
-            let cnt = d.count||1;
-            let mainNos = Math.floor((d.L-d.beam)/d.mainSp)+1;
-            let extraPerSide = Math.floor((d.L-d.beam)/d.extraSp)+1;
-            let topPerSide = Math.floor((d.extraLen-d.beam)/d.extraSp)+1; if (topPerSide<0) topPerSide=0;
-            q[d.mainDia] = (q[d.mainDia]||0) + mainNos*2 * cnt; // main + distribution
-            q[d.extraDia] = (q[d.extraDia]||0) + extraPerSide*4 * cnt;
-            q[d.topDia] = (q[d.topDia]||0) + topPerSide*4 * cnt;
-        });
-        let diams = Object.keys(q).sort((a,b)=>a-b);
-        let qty = diams.map(d=>q[d]);
-        if (slabChart) slabChart.destroy();
-        slabChart = new Chart(document.getElementById('slabChart'), {
-            type:'bar',
-            data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' },
-                { label:'Cumulative %', data:qty.map((v,i,a)=>{let s=a.reduce((x,y)=>x+y,0); return s? a.slice(0,i+1).reduce((x,y)=>x+y,0)/s*100:0; }), type:'line', borderColor:'#1e2b3c', borderWidth:2, tension:0.3, yAxisID:'y1' }
-            ]},
-            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} }, scales:{ y:{ beginAtZero:true }, y1:{ beginAtZero:true, max:100, position:'right', grid:{drawOnChartArea:false} } } }
-        });
-    });
-
-    // ----- PRINT FUNCTION (EXACT LAYOUT) -----
+    // Print and Excel
     document.getElementById('printFullBtn').addEventListener('click', ()=>{
         captureFooting(); captureColumn(); captureBeam(); captureSlab();
-
         const footingTags = document.getElementById('footing-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
         const columnTags = document.getElementById('column-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
         const beamTags = document.getElementById('beam-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
         const slabTags = document.getElementById('slab-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
-
         const globalHTML = document.getElementById('globalSummaryBlock').outerHTML;
-
         const printWindow = window.open('', '_blank');
-        printWindow.document.write(`
-            <html>
-            <head>
-                <title>KAJAL · complete BBS</title>
-                <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-                <style>
-                    body { font-family:'Inter',sans-serif; padding:1.5rem; background:white; color:#1e293b; margin:0; }
-                    .brand-header { background:#ffffff; padding:1.5rem; border-bottom:1px solid #e9eef3; text-align:center; margin-bottom:1.5rem; }
-                    .brand-main { font-family:'Cinzel Decorative',cursive; font-size:2.5rem; font-weight:700; color:#1e2b3c; }
-                    .brand-sub { font-size:1rem; font-weight:300; letter-spacing:2px; color:#000000; text-transform:uppercase; margin-top:0.25rem; }
-                    .tagline { font-size:0.9rem; color:#000000; background:#f8fafd; padding:0.2rem 1.5rem; border-radius:30px; display:inline-block; margin-top:0.5rem; border:1px solid #e0e7ef; }
-                    .element-items { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0; }
-                    .element-tag { background:#f0f5fc; border:1px solid #1e2b3c; border-radius:40px; padding:0.3rem 1rem; font-weight:500; color:#1e2b3c; }
-                    h2 { font-weight:400; font-size:1.5rem; color:#1e2b3c; border-bottom:1px solid #e9eef3; padding-bottom:0.5rem; margin-top:1.5rem; }
-                    table { width:100%; border-collapse:collapse; font-size:0.85rem; margin:1rem 0; }
-                    th { background:#f9fbfd; color:#405b73; font-weight:600; padding:0.8rem 0.6rem; border-bottom:1px solid #dbe1ec; font-size:0.8rem; text-transform:uppercase; }
-                    td { padding:0.7rem 0.6rem; border-bottom:1px solid #edf2f9; color:#2f4055; }
-                    .summary-card { background:#f9fbfd; border-left:4px solid #c9a959; padding:1rem 1.5rem; display:flex; flex-wrap:wrap; gap:1.5rem; margin:1rem 0; border-radius:1rem; }
-                    .global-summary { background:#f9fbfd; border:1px solid #e4eaf2; border-radius:1.5rem; padding:1.5rem; margin:2rem 0; }
-                    .summary-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; }
-                    .stat-block { background:white; padding:0.8rem 1rem; border-radius:1rem; border:1px solid #eef2f6; }
-                    .stat-label { font-size:0.75rem; color:#70859c; font-weight:500; text-transform:uppercase; }
-                    .stat-value { font-size:1.3rem; font-weight:600; color:#1e2b3c; }
-                    .print-footer { margin-top:2rem; text-align:center; color:#70859c; border-top:1px solid #e9eef3; padding-top:1rem; font-size:0.9rem; }
-                    .footing-page { page-break-after: always; }
-                    .column-page { page-break-after: always; }
-                    .beam-page { page-break-after: always; }
-                    .slab-page { page-break-after: avoid; }
-                    .summary-page { page-break-before: always; }
-                </style>
-            </head>
-            <body>
-                <div class="brand-header">
-                    <div class="brand-main">KAJAL</div>
-                    <div class="brand-sub">STRUCTURAL DESIGN STUDIO</div>
-                    <div class="tagline">Build Smarter, Build Stronger</div>
-                </div>
-
-                <div class="footing-page"><h2>📐 Footing BBS</h2><div class="element-items">${footingTags}</div>${footingHTML}</div>
-                <div class="column-page"><h2>📏 Column BBS</h2><div class="element-items">${columnTags}</div>${columnHTML}</div>
-                <div class="beam-page"><h2>📦 Beam BBS</h2><div class="element-items">${beamTags}</div>${beamHTML}</div>
-                <div class="slab-page"><h2>🧱 Slab BBS</h2><div class="element-items">${slabTags}</div>${slabHTML}</div>
-
-                <div class="summary-page">${globalHTML}</div>
-
-                <div class="print-footer">
-                    KAJAL STRUCTURAL DESIGN STUDIO · 9390396951 · designbykajal786@gmail.com<br>
-                    Generated on ${new Date().toLocaleString()}
-                </div>
-            </body>
-            </html>
-        `);
+        printWindow.document.write(`<html><head><title>KAJAL BBS</title><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter',sans-serif;padding:1.5rem;background:white;color:#1e293b;}.brand-header{background:#fff;padding:1.5rem;border-bottom:1px solid #e9eef3;text-align:center;}.brand-main{font-family:'Cinzel Decorative',cursive;font-size:2.5rem;font-weight:700;color:#1e2b3c;}.brand-sub{font-size:1rem;font-weight:300;letter-spacing:2px;color:#000;}.tagline{font-size:0.9rem;color:#000;background:#f8fafd;padding:0.2rem 1.5rem;border-radius:30px;display:inline-block;border:1px solid #e0e7ef;}.element-items{display:flex;flex-wrap:wrap;gap:0.5rem;margin:1rem 0;}.element-tag{background:#f0f5fc;border:1px solid #1e2b3c;border-radius:40px;padding:0.3rem 1rem;font-weight:500;color:#1e2b3c;}h2{font-weight:400;font-size:1.5rem;color:#1e2b3c;border-bottom:1px solid #e9eef3;padding-bottom:0.5rem;margin-top:1.5rem;}table{width:100%;border-collapse:collapse;font-size:0.85rem;margin:1rem 0;}th{background:#f9fbfd;color:#405b73;font-weight:600;padding:0.8rem 0.6rem;border-bottom:1px solid #dbe1ec;text-transform:uppercase;}td{padding:0.7rem 0.6rem;border-bottom:1px solid #edf2f9;color:#2f4055;}.summary-card{background:#f9fbfd;border-left:4px solid #c9a959;padding:1rem 1.5rem;margin:1rem 0;border-radius:1rem;}.global-summary{background:#f9fbfd;border:1px solid #e4eaf2;border-radius:1.5rem;padding:1.5rem;margin:2rem 0;}.summary-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;}.stat-block{background:white;padding:0.8rem 1rem;border-radius:1rem;border:1px solid #eef2f6;}.stat-label{font-size:0.75rem;color:#70859c;text-transform:uppercase;}.stat-value{font-size:1.3rem;font-weight:600;color:#1e2b3c;}.print-footer{margin-top:2rem;text-align:center;color:#70859c;border-top:1px solid #e9eef3;padding-top:1rem;}</style></head><body><div class="brand-header"><div class="brand-main">KAJAL</div><div class="brand-sub">STRUCTURAL DESIGN STUDIO</div><div class="tagline">Build Smarter, Build Stronger</div></div><div class="footing-page"><h2>📐 Footing BBS</h2><div class="element-items">${footingTags}</div>${footingHTML}</div><div class="column-page"><h2>📏 Column BBS</h2><div class="element-items">${columnTags}</div>${columnHTML}</div><div class="beam-page"><h2>📦 Beam BBS</h2><div class="element-items">${beamTags}</div>${beamHTML}</div><div class="slab-page"><h2>🧱 Slab BBS</h2><div class="element-items">${slabTags}</div>${slabHTML}</div><div class="summary-page">${globalHTML}</div><div class="print-footer">KAJAL STRUCTURAL DESIGN STUDIO · 9390396951 · designbykajal786@gmail.com<br>Generated on ${new Date().toLocaleString()}</div></body></html>`);
         printWindow.document.close();
         printWindow.print();
     });
 
-    // excel
     document.getElementById('excelFullBtn').addEventListener('click', ()=>{
         captureFooting(); captureColumn(); captureBeam(); captureSlab();
         let html = `<html><head><meta charset="UTF-8"></head><body>${document.getElementById('globalSummaryBlock').outerHTML}${footingHTML}${columnHTML}${beamHTML}${slabHTML}</body></html>`;
@@ -1119,14 +903,12 @@
         let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KAJAL_bbs.xls'; a.click();
     });
 
+    // Initialize
     renderTags();
     loadFooting('F1'); loadColumn('C1'); loadBeam('B101'); loadSlab('S1');
-    setTimeout(()=>{
-        document.getElementById('calcFooting').click();
-        document.getElementById('calcColumn').click();
-        document.getElementById('calcBeam').click();
-        document.getElementById('calcSlab').click();
-    },200);
+    setTimeout(() => {
+        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
+    }, 200);
 })();
 </script>
 </body>
