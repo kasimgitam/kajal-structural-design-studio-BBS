@@ -20,14 +20,18 @@
         .header-actions { display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center; }
         .unit-toggle { background:#fff; border:1px solid #d0d9e6; border-radius:40px; padding:0.3rem 0.3rem 0.3rem 1rem; display:flex; align-items:center; gap:0.4rem; }
         .unit-toggle select { border:none; background:transparent; font-weight:500; color:#1e2b3c; outline:none; padding:0.3rem 0.5rem; }
-        .print-btn, .excel-btn, .save-btn, .load-btn { background:#fff; border:1px solid #d0d9e6; color:#2c3e50; padding:0.6rem 1.2rem; border-radius:40px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.5rem; transition:0.2s; }
-        .print-btn:hover, .excel-btn:hover, .save-btn:hover, .load-btn:hover { background:#f1f5f9; border-color:#a0b3cc; transform:translateY(-1px); }
+        .print-btn, .excel-btn, .save-btn, .load-btn, .boq-btn { background:#fff; border:1px solid #d0d9e6; color:#2c3e50; padding:0.6rem 1.2rem; border-radius:40px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.5rem; transition:0.2s; }
+        .print-btn:hover, .excel-btn:hover, .save-btn:hover, .load-btn:hover, .boq-btn:hover { background:#f1f5f9; border-color:#a0b3cc; transform:translateY(-1px); }
+        .boq-btn { background:#1e2b3c; color:#fff; border-color:#2f4055; }
+        .boq-btn:hover { background:#2c3f58; }
         .component-tabs { display:flex; flex-wrap:wrap; background:#f9fbfd; padding:0 2rem; border-bottom:1px solid #e9eef3; gap:0.25rem; overflow-x:auto; }
         .comp-btn { background:transparent; border:none; padding:0.9rem 1.5rem; font-size:0.95rem; font-weight:500; color:#64748b; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
         .comp-btn.active { color:#1e2b3c; border-bottom:3px solid #c9a959; font-weight:600; }
         .content-panel { background:#fff; padding:1.5rem 2rem; }
         .component-section { display:none; }
         .component-section.active { display:block; }
+        .boq-section { display:none; }
+        .boq-section.active { display:block; }
         .element-list { background:#f9fbfd; border-radius:1.5rem; padding:1.5rem; margin-bottom:1.5rem; border:1px solid #eef2f6; }
         .list-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; }
         .list-header h3 { font-weight:500; font-size:0.95rem; color:#5f6f87; text-transform:uppercase; }
@@ -58,6 +62,10 @@
         .stat-block { background:#fff; padding:0.8rem 1rem; border-radius:1rem; border:1px solid #eef2f6; }
         .stat-label { font-size:0.75rem; color:#70859c; font-weight:500; text-transform:uppercase; }
         .stat-value { font-size:1.3rem; font-weight:600; color:#1e2b3c; }
+        .boq-table { background:#fff; border-radius:1.5rem; padding:1.5rem; border:1px solid #edf2f9; margin:1rem 0; }
+        .boq-table h3 { color:#1e2b3c; margin-bottom:1rem; }
+        .rate-input { width:100px; padding:0.5rem; border:1px solid #dee5ef; border-radius:0.5rem; text-align:right; }
+        .total-row { background:#f0f5fc; font-weight:700; }
         .studio-footer { background:#f9fbfd; color:#70859c; padding:1rem 2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; font-size:0.8rem; border-top:1px solid #e9eef3; }
         .chart-container { background:#fff; border-radius:1.5rem; padding:1rem; margin:1.5rem 0 1rem; border:1px solid #edf2f9; height:250px; }
         canvas { max-height:210px; width:100%; }
@@ -100,6 +108,7 @@
                     <option value="ftin">ft-in (feet & inches)</option>
                 </select>
             </div>
+            <button class="boq-btn" id="boqTabBtn"><i class="fas fa-calculator"></i> BOQ</button>
             <button class="save-btn" id="saveProjectBtn"><i class="fas fa-save"></i> Save</button>
             <button class="load-btn" id="loadProjectBtn"><i class="fas fa-folder-open"></i> Load</button>
             <button class="print-btn" id="printFullBtn"><i class="fas fa-print"></i> Print</button>
@@ -107,7 +116,7 @@
         </div>
     </div>
 
-    <div class="component-tabs">
+    <div class="component-tabs" id="mainTabs">
         <button class="comp-btn active" data-comp="footing">Footings</button>
         <button class="comp-btn" data-comp="column">Columns</button>
         <button class="comp-btn" data-comp="beam">Beams</button>
@@ -281,6 +290,65 @@
             <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Description</th><th>Ø</th><th>Nos</th><th id="cutHeaderSlab">Cut(m)</th><th id="totalHeaderSlab">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="slabBody"></tbody></table><div class="summary-card" id="slabSummary"></div></div>
         </div>
 
+        <!-- BOQ SECTION -->
+        <div id="boq-section" class="boq-section">
+            <h2 style="font-weight:400;">💰 Bill of Quantities (BOQ)</h2>
+            
+            <!-- Steel Rates -->
+            <div class="boq-table">
+                <h3>🔩 Steel Bar Rates (per kg)</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-bottom:1rem;">
+                    <div class="input-group"><label>8mm (₹/kg)</label><input type="number" id="rate8" class="rate-input" value="65" step="0.01"></div>
+                    <div class="input-group"><label>10mm (₹/kg)</label><input type="number" id="rate10" class="rate-input" value="63" step="0.01"></div>
+                    <div class="input-group"><label>12mm (₹/kg)</label><input type="number" id="rate12" class="rate-input" value="62" step="0.01"></div>
+                    <div class="input-group"><label>16mm (₹/kg)</label><input type="number" id="rate16" class="rate-input" value="61" step="0.01"></div>
+                    <div class="input-group"><label>20mm (₹/kg)</label><input type="number" id="rate20" class="rate-input" value="60" step="0.01"></div>
+                    <div class="input-group"><label>25mm (₹/kg)</label><input type="number" id="rate25" class="rate-input" value="60" step="0.01"></div>
+                    <div class="input-group"><label>32mm (₹/kg)</label><input type="number" id="rate32" class="rate-input" value="59" step="0.01"></div>
+                </div>
+            </div>
+
+            <!-- Concrete Rates -->
+            <div class="boq-table">
+                <h3>🧱 Concrete Mix Design (M25 Grade - 1:1:2)</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-bottom:1rem;">
+                    <div class="input-group"><label>Cement (₹/bag)</label><input type="number" id="cementRate" class="rate-input" value="400" step="0.01"></div>
+                    <div class="input-group"><label>Sand (₹/cu.m)</label><input type="number" id="sandRate" class="rate-input" value="1200" step="0.01"></div>
+                    <div class="input-group"><label>Aggregate (₹/cu.m)</label><input type="number" id="aggrRate" class="rate-input" value="1500" step="0.01"></div>
+                </div>
+                <p style="font-size:0.8rem; color:#70859c;">M25 Mix: 1 part Cement : 1 part Sand : 2 parts Aggregate | 1 cu.m concrete ≈ 8 bags cement, 0.42 cu.m sand, 0.84 cu.m aggregate</p>
+            </div>
+
+            <button class="btn-calc" id="calcBOQ"><i class="fas fa-calculator"></i> GENERATE BOQ</button>
+
+            <div id="boqResults" style="display:none;">
+                <div class="boq-table">
+                    <h3>📊 Steel Quantity & Cost</h3>
+                    <table>
+                        <thead><tr><th>Diameter</th><th>Weight (kg)</th><th>Rate (₹/kg)</th><th>Cost (₹)</th></tr></thead>
+                        <tbody id="steelBOQBody"></tbody>
+                        <tfoot><tr class="total-row"><td><strong>TOTAL STEEL</strong></td><td id="totalSteelWt"></td><td></td><td id="totalSteelCost"></td></tr></tfoot>
+                    </table>
+                </div>
+
+                <div class="boq-table">
+                    <h3>🏗️ Concrete Quantity & Cost</h3>
+                    <table>
+                        <thead><tr><th>Component</th><th>Volume (cu.m)</th><th>Cement (bags)</th><th>Sand (cu.m)</th><th>Aggregate (cu.m)</th></tr></thead>
+                        <tbody id="concreteBOQBody"></tbody>
+                        <tfoot>
+                            <tr class="total-row"><td><strong>TOTAL</strong></td><td id="totalConcreteVol"></td><td id="totalCement"></td><td id="totalSand"></td><td id="totalAggregate"></td></tr>
+                            <tr class="total-row"><td><strong>COST (₹)</strong></td><td></td><td id="cementCost"></td><td id="sandCost"></td><td id="aggrCost"></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="summary-card" style="background:#d0e2ff; border-left:4px solid #1e2b3c; font-size:1.2rem;">
+                    <strong>💰 TOTAL PROJECT COST: <span id="grandTotal" style="color:#1e2b3c;"></span></strong>
+                </div>
+            </div>
+        </div>
+
         <!-- GLOBAL SUMMARY -->
         <div class="global-summary" id="globalSummaryBlock">
             <h2 style="font-weight:500;">📋 PROJECT TOTAL</h2>
@@ -311,11 +379,14 @@
     let footingHTML='', columnHTML='', beamHTML='', slabHTML='';
     let footingWt=0, columnWt=0, beamWt=0, slabWt=0;
 
+    // Store weight by diameter for BOQ
+    let steelByDia = {};
+
     // ----- UNIT CONVERSION -----
     let currentUnit = 'mm';
     const MM_PER_FT = 304.8;
     const FT_PER_MM = 1 / 304.8;
-    const BAR_LENGTH = 12000; // 12m standard bar length in mm
+    const BAR_LENGTH = 12000;
 
     function mmToFt(mm) { return mm * FT_PER_MM; }
     function ftToMm(ft) { return ft * MM_PER_FT; }
@@ -345,15 +416,7 @@
     }
 
     function formatTotalLength(mmValue) {
-        if (currentUnit === 'ft') return mmToFt(mmValue).toFixed(3) + ' ft';
-        else if (currentUnit === 'ftin') {
-            let totalFt = mmToFt(mmValue);
-            let ft = Math.floor(totalFt);
-            let inches = ((totalFt - ft) * 12).toFixed(2);
-            if (inches === '12.00') { ft++; inches = '0.00'; }
-            return ft + "' " + inches + '"';
-        }
-        return (mmValue / 1000).toFixed(3) + ' m';
+        return formatCutLength(mmValue);
     }
 
     function calcBars12m(totalMm) {
@@ -502,10 +565,10 @@
         };
     }
 
-    // ----- CALCULATION FUNCTIONS with Bars(12m) -----
+    // ----- CALCULATION FUNCTIONS -----
     function calculateFooting() {
         saveCurrentFooting();
-        let totalWt=0, rows='', diaCount={};
+        let totalWt=0, rows='', diaCount={}, diaWt={};
         footings.forEach(f => {
             let d = footingDesigns[f]; if (!d) return;
             let cnt = d.count||1, L=d.L, W=d.W, D=d.D, cov=d.cov, mat=d.matType;
@@ -516,6 +579,7 @@
                 let total = nos*cut*cnt;
                 let wt = nos*cut/1000*uw(dia)*cnt;
                 diaCount[dia] = (diaCount[dia]||0) + nos*cnt;
+                diaWt[dia] = (diaWt[dia]||0) + wt;
                 return { cut, nos, total, wt, bars12m: calcBars12m(total) };
             };
             let bx = calc(L, W, d.botXdia, d.botXsp);
@@ -539,11 +603,12 @@
         updateDiaSummary('footing', diaCount);
         updateFootingChart(diaCount);
         captureFooting(); updateGlobal();
+        updateSteelByDia('footing', diaWt);
     }
 
     function calculateColumn() {
         saveCurrentColumn();
-        let totalWt=0, rows='', diaCount={};
+        let totalWt=0, rows='', diaCount={}, diaWt={};
         columns.forEach(c => {
             let d = columnDesigns[c]; if (!d) return;
             let cnt = d.count||1, H=d.H, cov=d.cov, X=d.colX, Y=d.colY;
@@ -551,11 +616,13 @@
             let cornerTot = d.cornerQty*longCut*cnt;
             let cornerWt = cornerTot/1000*uw(d.cornerDia);
             diaCount[d.cornerDia] = (diaCount[d.cornerDia]||0) + d.cornerQty*cnt;
+            diaWt[d.cornerDia] = (diaWt[d.cornerDia]||0) + cornerWt;
             rows += `<tr><td>${c}</td><td>${cnt}</td><td>Corner</td><td>—</td><td>${d.cornerDia}</td><td>${d.cornerQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(cornerTot)}</td><td>${calcBars12m(cornerTot)}</td><td>${r2(cornerWt)}</td></tr>`;
             totalWt += cornerWt;
             let middleTot = d.middleQty*longCut*cnt;
             let middleWt = middleTot/1000*uw(d.middleDia);
             diaCount[d.middleDia] = (diaCount[d.middleDia]||0) + d.middleQty*cnt;
+            diaWt[d.middleDia] = (diaWt[d.middleDia]||0) + middleWt;
             rows += `<tr><td>${c}</td><td>${cnt}</td><td>Middle</td><td>—</td><td>${d.middleDia}</td><td>${d.middleQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(middleTot)}</td><td>${calcBars12m(middleTot)}</td><td>${r2(middleWt)}</td></tr>`;
             totalWt += middleWt;
             let a = X-2*cov, b = Y-2*cov;
@@ -569,6 +636,7 @@
             let tieTot = tieNos*tieCut*cnt;
             let tieWt = tieTot/1000*uw(d.tieDia);
             diaCount[d.tieDia] = (diaCount[d.tieDia]||0) + tieNos*cnt;
+            diaWt[d.tieDia] = (diaWt[d.tieDia]||0) + tieWt;
             rows += `<tr><td>${c}</td><td>${cnt}</td><td>Ties</td><td>A+B</td><td>${d.tieDia}</td><td>${tieNos}</td><td>${formatCutLength(tieCut)}</td><td>${formatTotalLength(tieTot)}</td><td>${calcBars12m(tieTot)}</td><td>${r2(tieWt)}</td></tr>`;
             totalWt += tieWt;
         });
@@ -578,11 +646,12 @@
         updateDiaSummary('column', diaCount);
         updateColumnChart(diaCount);
         captureColumn(); updateGlobal();
+        updateSteelByDia('column', diaWt);
     }
 
     function calculateBeam() {
         saveCurrentBeam();
-        let totalWt=0, rows='', diaCount={};
+        let totalWt=0, rows='', diaCount={}, diaWt={};
         beams.forEach(b => {
             let d = beamDesigns[b]; if (!d) return;
             let cnt = d.count||1;
@@ -590,6 +659,7 @@
             let botTot = d.botQty*bottomCut*cnt;
             let botWt = botTot/1000*uw(d.botDia);
             diaCount[d.botDia] = (diaCount[d.botDia]||0) + d.botQty*cnt;
+            diaWt[d.botDia] = (diaWt[d.botDia]||0) + botWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Bottom str</td><td>${d.botDia}</td><td>${d.botQty}</td><td>${formatCutLength(bottomCut)}</td><td>${formatTotalLength(botTot)}</td><td>${calcBars12m(botTot)}</td><td>${r2(botWt)}</td></tr>`;
             totalWt += botWt;
             let crankH = d.bd-2*d.cov;
@@ -597,24 +667,28 @@
             let crankTot = d.crankQty*crankCut*cnt;
             let crankWt = crankTot/1000*uw(d.crankDia);
             diaCount[d.crankDia] = (diaCount[d.crankDia]||0) + d.crankQty*cnt;
+            diaWt[d.crankDia] = (diaWt[d.crankDia]||0) + crankWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Cranked</td><td>${d.crankDia}</td><td>${d.crankQty}</td><td>${formatCutLength(crankCut)}</td><td>${formatTotalLength(crankTot)}</td><td>${calcBars12m(crankTot)}</td><td>${r2(crankWt)}</td></tr>`;
             totalWt += crankWt;
             let topCut = d.span+2*d.Ld-2*d.cov;
             let topTot = d.topQty*topCut*cnt;
             let topWt = topTot/1000*uw(d.topDia);
             diaCount[d.topDia] = (diaCount[d.topDia]||0) + d.topQty*cnt;
+            diaWt[d.topDia] = (diaWt[d.topDia]||0) + topWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Top</td><td>${d.topDia}</td><td>${d.topQty}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
             totalWt += topWt;
             let supCut = d.extraSupLen-d.cov;
             let supTot = d.extraSupQty*2*supCut*cnt;
             let supWt = supTot/1000*uw(d.extraSupDia);
             diaCount[d.extraSupDia] = (diaCount[d.extraSupDia]||0) + d.extraSupQty*2*cnt;
+            diaWt[d.extraSupDia] = (diaWt[d.extraSupDia]||0) + supWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra sup</td><td>${d.extraSupDia}</td><td>${d.extraSupQty*2}</td><td>${formatCutLength(supCut)}</td><td>${formatTotalLength(supTot)}</td><td>${calcBars12m(supTot)}</td><td>${r2(supWt)}</td></tr>`;
             totalWt += supWt;
             let midCut = d.extraMidLen-d.cov;
             let midTot = d.extraMidQty*midCut*cnt;
             let midWt = midTot/1000*uw(d.extraMidDia);
             diaCount[d.extraMidDia] = (diaCount[d.extraMidDia]||0) + d.extraMidQty*cnt;
+            diaWt[d.extraMidDia] = (diaWt[d.extraMidDia]||0) + midWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra mid</td><td>${d.extraMidDia}</td><td>${d.extraMidQty}</td><td>${formatCutLength(midCut)}</td><td>${formatTotalLength(midTot)}</td><td>${calcBars12m(midTot)}</td><td>${r2(midWt)}</td></tr>`;
             totalWt += midWt;
             let aa = d.bw-2*d.cov, bb = d.bd-2*d.cov;
@@ -627,6 +701,7 @@
             let stirTot = stirNos*stirCut*cnt;
             let stirWt = stirTot/1000*uw(d.stirDia);
             diaCount[d.stirDia] = (diaCount[d.stirDia]||0) + stirNos*cnt;
+            diaWt[d.stirDia] = (diaWt[d.stirDia]||0) + stirWt;
             rows += `<tr><td>${b}</td><td>${cnt}</td><td>Stirrups</td><td>${d.stirDia}</td><td>${stirNos}</td><td>${formatCutLength(stirCut)}</td><td>${formatTotalLength(stirTot)}</td><td>${calcBars12m(stirTot)}</td><td>${r2(stirWt)}</td></tr>`;
             totalWt += stirWt;
         });
@@ -636,11 +711,12 @@
         updateDiaSummary('beam', diaCount);
         updateBeamChart(diaCount);
         captureBeam(); updateGlobal();
+        updateSteelByDia('beam', diaWt);
     }
 
     function calculateSlab() {
         saveCurrentSlab();
-        let totalWt=0, rows='', diaCount={};
+        let totalWt=0, rows='', diaCount={}, diaWt={};
         slabs.forEach(s => {
             let d = slabDesigns[s]; if (!d) return;
             let cnt = d.count||1;
@@ -649,11 +725,13 @@
             let mainTot = mainNos*mainCut*cnt;
             let mainWt = mainTot/1000*uw(d.mainDia);
             diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
+            diaWt[d.mainDia] = (diaWt[d.mainDia]||0) + mainWt;
             rows += `<tr><td>${s}</td><td>${cnt}</td><td>Main X</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(mainTot)}</td><td>${calcBars12m(mainTot)}</td><td>${r2(mainWt)}</td></tr>`;
             totalWt += mainWt;
             let distTot = mainNos*mainCut*cnt;
             let distWt = distTot/1000*uw(d.mainDia);
             diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
+            diaWt[d.mainDia] = (diaWt[d.mainDia]||0) + distWt;
             rows += `<tr><td>${s}</td><td>${cnt}</td><td>Dist Y</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(distTot)}</td><td>${calcBars12m(distTot)}</td><td>${r2(distWt)}</td></tr>`;
             totalWt += distWt;
             let extraPerSide = Math.floor((d.L-d.beam)/d.extraSp)+1;
@@ -661,6 +739,7 @@
             let extraTot = extraPerSide*4*extraCut*cnt;
             let extraWt = extraTot/1000*uw(d.extraDia);
             diaCount[d.extraDia] = (diaCount[d.extraDia]||0) + extraPerSide*4*cnt;
+            diaWt[d.extraDia] = (diaWt[d.extraDia]||0) + extraWt;
             rows += `<tr><td>${s}</td><td>${cnt}</td><td>Extra</td><td>${d.extraDia}</td><td>${extraPerSide*4}</td><td>${formatCutLength(extraCut)}</td><td>${formatTotalLength(extraTot)}</td><td>${calcBars12m(extraTot)}</td><td>${r2(extraWt)}</td></tr>`;
             totalWt += extraWt;
             let topPerSide = Math.floor((d.extraLen-d.beam)/d.extraSp)+1; if (topPerSide<0) topPerSide=0;
@@ -668,6 +747,7 @@
             let topTot = topPerSide*4*topCut*cnt;
             let topWt = topTot/1000*uw(d.topDia);
             diaCount[d.topDia] = (diaCount[d.topDia]||0) + topPerSide*4*cnt;
+            diaWt[d.topDia] = (diaWt[d.topDia]||0) + topWt;
             rows += `<tr><td>${s}</td><td>${cnt}</td><td>Top dist</td><td>${d.topDia}</td><td>${topPerSide*4}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
             totalWt += topWt;
         });
@@ -677,9 +757,15 @@
         updateDiaSummary('slab', diaCount);
         updateSlabChart(diaCount);
         captureSlab(); updateGlobal();
+        updateSteelByDia('slab', diaWt);
     }
 
-    // Update diameter summary below chart
+    function updateSteelByDia(component, diaWt) {
+        for (let dia in diaWt) {
+            steelByDia[dia] = (steelByDia[dia]||0) + diaWt[dia];
+        }
+    }
+
     function updateDiaSummary(type, diaCount) {
         let html = '<strong>📊 Bar Count by Diameter:</strong> ';
         let diams = Object.keys(diaCount).sort((a,b)=>a-b);
@@ -689,7 +775,7 @@
         document.getElementById(type+'DiaSummary').innerHTML = html;
     }
 
-    // Chart functions with accurate bar data
+    // Chart functions
     function updateFootingChart(diaCount) {
         let diams = Object.keys(diaCount).sort((a,b)=>a-b);
         let qty = diams.map(d=>diaCount[d]);
@@ -758,6 +844,97 @@
         document.getElementById('slab-tags').innerHTML = slabs.map(s => `<div class="element-tag ${s===currentSlab?'selected':''}" data-slab="${s}"><span>${s}</span><button class="remove-tag" data-type="slab" data-value="${s}">✕</button></div>`).join('');
     }
 
+    // BOQ Calculation
+    function calculateBOQ() {
+        // Calculate total steel weight by diameter
+        let steelRows = '';
+        let totalSteelWt = 0, totalSteelCost = 0;
+        let rates = {
+            8: parseFloat(document.getElementById('rate8').value)||0,
+            10: parseFloat(document.getElementById('rate10').value)||0,
+            12: parseFloat(document.getElementById('rate12').value)||0,
+            16: parseFloat(document.getElementById('rate16').value)||0,
+            20: parseFloat(document.getElementById('rate20').value)||0,
+            25: parseFloat(document.getElementById('rate25').value)||0,
+            32: parseFloat(document.getElementById('rate32').value)||0
+        };
+        
+        let diams = Object.keys(steelByDia).sort((a,b)=>a-b);
+        diams.forEach(d => {
+            let wt = steelByDia[d];
+            let rate = rates[d] || 60;
+            let cost = wt * rate;
+            steelRows += `<tr><td>${d}mm</td><td>${r2(wt)} kg</td><td>₹${rate}/kg</td><td>₹${r2(cost)}</td></tr>`;
+            totalSteelWt += wt;
+            totalSteelCost += cost;
+        });
+        
+        document.getElementById('steelBOQBody').innerHTML = steelRows || '<tr><td colspan="4">No steel data</td></tr>';
+        document.getElementById('totalSteelWt').textContent = r2(totalSteelWt) + ' kg';
+        document.getElementById('totalSteelCost').textContent = '₹' + r2(totalSteelCost);
+
+        // Calculate concrete volumes
+        let concreteRows = '';
+        let totalConcreteVol = 0, totalCementBags = 0, totalSand = 0, totalAggregate = 0;
+        let cementRate = parseFloat(document.getElementById('cementRate').value)||400;
+        let sandRate = parseFloat(document.getElementById('sandRate').value)||1200;
+        let aggrRate = parseFloat(document.getElementById('aggrRate').value)||1500;
+
+        // Footing concrete
+        footings.forEach(f => {
+            let d = footingDesigns[f]; if (!d) return;
+            let cnt = d.count||1;
+            let vol = (d.L/1000) * (d.W/1000) * (d.D/1000) * cnt;
+            totalConcreteVol += vol;
+            concreteRows += `<tr><td>Footing ${f} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
+        });
+
+        // Column concrete
+        columns.forEach(c => {
+            let d = columnDesigns[c]; if (!d) return;
+            let cnt = d.count||1;
+            let vol = (d.colX/1000) * (d.colY/1000) * (d.H/1000) * cnt;
+            totalConcreteVol += vol;
+            concreteRows += `<tr><td>Column ${c} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
+        });
+
+        // Beam concrete
+        beams.forEach(b => {
+            let d = beamDesigns[b]; if (!d) return;
+            let cnt = d.count||1;
+            let vol = (d.bw/1000) * (d.bd/1000) * (d.span/1000) * cnt;
+            totalConcreteVol += vol;
+            concreteRows += `<tr><td>Beam ${b} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
+        });
+
+        // Slab concrete
+        slabs.forEach(s => {
+            let d = slabDesigns[s]; if (!d) return;
+            let cnt = d.count||1;
+            let depth = 0.15; // assuming 150mm slab thickness
+            let vol = (d.L/1000) * (d.W/1000) * depth * cnt;
+            totalConcreteVol += vol;
+            concreteRows += `<tr><td>Slab ${s} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
+        });
+
+        totalCementBags = Math.ceil(totalConcreteVol * 8);
+        totalSand = totalConcreteVol * 0.42;
+        totalAggregate = totalConcreteVol * 0.84;
+
+        document.getElementById('concreteBOQBody').innerHTML = concreteRows || '<tr><td colspan="5">No concrete data</td></tr>';
+        document.getElementById('totalConcreteVol').textContent = r2(totalConcreteVol) + ' cu.m';
+        document.getElementById('totalCement').textContent = totalCementBags + ' bags';
+        document.getElementById('totalSand').textContent = r2(totalSand) + ' cu.m';
+        document.getElementById('totalAggregate').textContent = r2(totalAggregate) + ' cu.m';
+        document.getElementById('cementCost').textContent = '₹' + r2(totalCementBags * cementRate);
+        document.getElementById('sandCost').textContent = '₹' + r2(totalSand * sandRate);
+        document.getElementById('aggrCost').textContent = '₹' + r2(totalAggregate * aggrRate);
+
+        let grandTotal = totalSteelCost + (totalCementBags * cementRate) + (totalSand * sandRate) + (totalAggregate * aggrRate);
+        document.getElementById('grandTotal').textContent = '₹' + r2(grandTotal);
+        document.getElementById('boqResults').style.display = 'block';
+    }
+
     // Event Listeners
     document.getElementById('unitSelect').addEventListener('change', function(e) {
         currentUnit = e.target.value;
@@ -766,6 +943,7 @@
         if (currentColumn) loadColumn(currentColumn);
         if (currentBeam) loadBeam(currentBeam);
         if (currentSlab) loadSlab(currentSlab);
+        steelByDia = {};
         calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
     });
 
@@ -774,14 +952,26 @@
     document.getElementById('saveBeam').addEventListener('click', ()=>{ saveCurrentBeam(); alert('Beam saved'); });
     document.getElementById('saveSlab').addEventListener('click', ()=>{ saveCurrentSlab(); alert('Slab saved'); });
 
-    document.getElementById('calcFooting').addEventListener('click', calculateFooting);
-    document.getElementById('calcColumn').addEventListener('click', calculateColumn);
-    document.getElementById('calcBeam').addEventListener('click', calculateBeam);
-    document.getElementById('calcSlab').addEventListener('click', calculateSlab);
+    document.getElementById('calcFooting').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
+    document.getElementById('calcColumn').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
+    document.getElementById('calcBeam').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
+    document.getElementById('calcSlab').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
 
-    // Tab switching
-    document.querySelectorAll('.comp-btn').forEach(btn => btn.addEventListener('click', function() {
-        document.querySelectorAll('.comp-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('calcBOQ').addEventListener('click', calculateBOQ);
+
+    // BOQ Tab
+    document.getElementById('boqTabBtn').addEventListener('click', function() {
+        document.querySelectorAll('.component-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('boq-section').classList.add('active');
+        document.querySelectorAll('#mainTabs .comp-btn').forEach(b => b.classList.remove('active'));
+        steelByDia = {};
+        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
+    });
+
+    // Main tabs
+    document.querySelectorAll('#mainTabs .comp-btn').forEach(btn => btn.addEventListener('click', function() {
+        document.getElementById('boq-section').classList.remove('active');
+        document.querySelectorAll('#mainTabs .comp-btn').forEach(b=>b.classList.remove('active'));
         this.classList.add('active');
         document.querySelectorAll('.component-section').forEach(s=>s.classList.remove('active'));
         document.getElementById(this.dataset.comp+'-section').classList.add('active');
@@ -877,6 +1067,7 @@
             currentFooting=p.currentFooting; currentColumn=p.currentColumn; currentBeam=p.currentBeam; currentSlab=p.currentSlab;
             renderTags();
             loadFooting(currentFooting); loadColumn(currentColumn); loadBeam(currentBeam); loadSlab(currentSlab);
+            steelByDia = {};
             calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
             alert('Loaded');
         } catch(e){ alert('Error'); }
@@ -907,6 +1098,7 @@
     renderTags();
     loadFooting('F1'); loadColumn('C1'); loadBeam('B101'); loadSlab('S1');
     setTimeout(() => {
+        steelByDia = {};
         calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
     }, 200);
 })();
