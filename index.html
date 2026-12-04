@@ -2,1106 +2,925 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <title>KAJAL · structural design studio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHS Base Plate Design + Detailing (IS 800:2007)</title>
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { background:#f5f7fa; font-family:'Inter',sans-serif; color:#1e293b; display:flex; justify-content:center; padding:1.5rem; }
-        .master-container { max-width:1600px; width:100%; background:#fff; border-radius:2rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.15); overflow:hidden; display:flex; flex-direction:column; }
-        .brand-header { background:#fff; padding:1.5rem 2rem; border-bottom:1px solid #e9eef3; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; }
-        .brand-main { font-family:'Cinzel Decorative',cursive; font-size:2.5rem; font-weight:700; color:#1e2b3c; }
-        .brand-sub { font-size:1rem; font-weight:300; letter-spacing:2px; color:#000; text-transform:uppercase; }
-        .tagline { font-size:0.9rem; color:#000; background:#f8fafd; padding:0.2rem 1.5rem; border-radius:30px; margin-top:0.3rem; }
-        .header-actions { display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center; }
-        .unit-toggle { background:#fff; border:1px solid #d0d9e6; border-radius:40px; padding:0.3rem 0.3rem 0.3rem 1rem; display:flex; align-items:center; gap:0.4rem; }
-        .unit-toggle select { border:none; background:transparent; font-weight:500; color:#1e2b3c; outline:none; padding:0.3rem 0.5rem; }
-        .print-btn, .excel-btn, .save-btn, .load-btn, .boq-btn { background:#fff; border:1px solid #d0d9e6; color:#2c3e50; padding:0.6rem 1.2rem; border-radius:40px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.5rem; transition:0.2s; }
-        .print-btn:hover, .excel-btn:hover, .save-btn:hover, .load-btn:hover, .boq-btn:hover { background:#f1f5f9; border-color:#a0b3cc; transform:translateY(-1px); }
-        .boq-btn { background:#1e2b3c; color:#fff; border-color:#2f4055; }
-        .boq-btn:hover { background:#2c3f58; }
-        .component-tabs { display:flex; flex-wrap:wrap; background:#f9fbfd; padding:0 2rem; border-bottom:1px solid #e9eef3; gap:0.25rem; overflow-x:auto; }
-        .comp-btn { background:transparent; border:none; padding:0.9rem 1.5rem; font-size:0.95rem; font-weight:500; color:#64748b; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
-        .comp-btn.active { color:#1e2b3c; border-bottom:3px solid #c9a959; font-weight:600; }
-        .content-panel { background:#fff; padding:1.5rem 2rem; }
-        .component-section { display:none; }
-        .component-section.active { display:block; }
-        .boq-section { display:none; }
-        .boq-section.active { display:block; }
-        .element-list { background:#f9fbfd; border-radius:1.5rem; padding:1.5rem; margin-bottom:1.5rem; border:1px solid #eef2f6; }
-        .list-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; }
-        .list-header h3 { font-weight:500; font-size:0.95rem; color:#5f6f87; text-transform:uppercase; }
-        .add-btn { background:#fff; border:1px solid #d8e0ea; color:#2c3e50; padding:0.5rem 1.2rem; border-radius:30px; font-weight:500; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:0.4rem; }
-        .add-btn:hover { background:#f1f5f9; }
-        .element-items { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem; }
-        .element-tag { background:#fff; border:1px solid #e0e7ef; border-radius:40px; padding:0.4rem 1rem 0.4rem 1.5rem; display:flex; align-items:center; gap:0.6rem; cursor:pointer; font-size:0.9rem; }
-        .element-tag.selected { background:#1e2b3c; border-color:#c9a959; color:#fff; }
-        .element-tag.selected span { color:#fff; }
-        .element-tag span { font-weight:500; color:#1e2b3c; }
-        .remove-tag { background:none; border:none; color:#a0aec0; font-size:1.1rem; cursor:pointer; width:22px; height:22px; border-radius:50%; }
-        .remove-tag:hover { background:#f1f0f0; color:#b02b2b; }
-        .input-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; background:#fafcff; padding:1.5rem; border-radius:1.5rem; margin-bottom:1.5rem; border:1px solid #eef2f6; }
-        .input-group { display:flex; flex-direction:column; gap:0.3rem; }
-        .input-group label { font-weight:600; font-size:0.7rem; text-transform:uppercase; color:#6b7b92; }
-        .input-group input, .input-group select { padding:0.7rem 0.9rem; border:1px solid #dee5ef; border-radius:1rem; font-size:0.9rem; background:#fff; }
-        .input-group input:focus, .input-group select:focus { border-color:#c9a959; outline:none; }
-        .zone-info { background:#fafcff; border-radius:1rem; padding:1rem 1.5rem; margin-bottom:1.5rem; border-left:4px solid #c9a959; }
-        .btn-calc { background:#1e2b3c; border:none; color:#fff; font-weight:500; font-size:1rem; padding:0.8rem 2rem; border-radius:40px; cursor:pointer; display:inline-flex; align-items:center; gap:0.7rem; border:1px solid #2f4055; margin-bottom:1.5rem; }
-        .btn-calc:hover { background:#2c3f58; }
-        .results-area { background:#fff; border-radius:1.5rem; padding:1.5rem; border:1px solid #edf2f9; overflow-x:auto; margin-bottom:1.5rem; box-shadow:0 4px 12px rgba(0,0,0,0.02); }
-        table { width:100%; border-collapse:collapse; font-size:0.85rem; min-width:1200px; }
-        th { background:#f9fbfd; color:#405b73; font-weight:600; padding:0.8rem 0.6rem; border-bottom:1px solid #dbe1ec; font-size:0.8rem; text-transform:uppercase; }
-        td { padding:0.7rem 0.6rem; border-bottom:1px solid #edf2f9; color:#2f4055; }
-        .summary-card { background:#f9fbfd; border-left:4px solid #c9a959; padding:1rem 1.5rem; display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1rem; border-radius:1rem; }
-        .global-summary { background:#f9fbfd; border-radius:1.5rem; padding:1.5rem; margin:2rem 0 1rem; border:1px solid #e4eaf2; }
-        .summary-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:1rem; }
-        .stat-block { background:#fff; padding:0.8rem 1rem; border-radius:1rem; border:1px solid #eef2f6; }
-        .stat-label { font-size:0.75rem; color:#70859c; font-weight:500; text-transform:uppercase; }
-        .stat-value { font-size:1.3rem; font-weight:600; color:#1e2b3c; }
-        .boq-table { background:#fff; border-radius:1.5rem; padding:1.5rem; border:1px solid #edf2f9; margin:1rem 0; }
-        .boq-table h3 { color:#1e2b3c; margin-bottom:1rem; }
-        .rate-input { width:100px; padding:0.5rem; border:1px solid #dee5ef; border-radius:0.5rem; text-align:right; }
-        .total-row { background:#f0f5fc; font-weight:700; }
-        .studio-footer { background:#f9fbfd; color:#70859c; padding:1rem 2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; font-size:0.8rem; border-top:1px solid #e9eef3; }
-        .chart-container { background:#fff; border-radius:1.5rem; padding:1rem; margin:1.5rem 0 1rem; border:1px solid #edf2f9; height:250px; }
-        canvas { max-height:210px; width:100%; }
-        .dia-summary { background:#f0f5fc; border-radius:1rem; padding:1rem 1.5rem; margin:1rem 0; display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; }
-        .dia-item { display:flex; align-items:center; gap:0.5rem; background:#fff; padding:0.4rem 1rem; border-radius:40px; border:1px solid #d0d9e6; }
-        .dia-item strong { color:#1e2b3c; }
-        @media print {
-            .brand-header .header-actions, .component-tabs, .input-grid, .btn-calc, .element-list .add-btn, .element-list input, .studio-footer, .chart-container, .remove-tag, .unit-toggle { display: none !important; }
-            .element-items { display: flex !important; flex-wrap: wrap !important; gap: 0.5rem !important; margin-bottom: 1rem !important; }
-            .element-tag { background: #f0f5fc !important; border: 1px solid #1e2b3c !important; border-radius: 40px !important; padding: 0.3rem 1rem !important; font-weight: 500 !important; color: #1e2b3c !important; print-color-adjust: exact; }
-            .brand-header { background: #ffffff !important; color: #1e2b3c !important; border-bottom: 1px solid #e9eef3 !important; padding: 1.5rem !important; text-align: center !important; }
-            .brand-main { font-family: 'Cinzel Decorative', cursive !important; color: #1e2b3c !important; font-size: 2.5rem !important; }
-            .brand-sub { color: #000000 !important; font-size: 1rem !important; }
-            .tagline { background: #f8fafd !important; color: #000000 !important; border: 1px solid #e0e7ef !important; }
-            .component-section { display: block !important; page-break-after: always !important; }
-            #slab-section { page-break-after: avoid !important; }
-            .global-summary { page-break-before: always !important; background: #f9fbfd !important; border: 1px solid #e4eaf2 !important; }
-            th { background: #f9fbfd !important; color: #405b73 !important; border-bottom: 1px solid #dbe1ec !important; }
-            .summary-card { border-left: 4px solid #c9a959 !important; background: #f9fbfd !important; }
-            .print-contact-footer { display: block !important; text-align: center; margin-top: 2rem; color: #70859c; border-top: 1px solid #e9eef3; padding-top: 1rem; }
-            .results-area { border: 1px solid #e9eef3 !important; box-shadow: none !important; }
+        :root {
+            /* Professional & Confident Palette */
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-section: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-focus: #3b82f6;
+            
+            --btn-primary-bg: #1e293b;
+            --btn-primary-hover: #0f172a;
+            --btn-outline-border: #cbd5e1;
+            --btn-outline-hover: #f1f5f9;
+            
+            --pass: #16a34a;
+            --fail: #dc2626;
+            --warn: #d97706;
         }
-        .print-contact-footer { display: none; }
+        
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0; padding: 30px 20px; line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1280px; margin: auto;
+        }
+
+        /* ===== Header & Typography ===== */
+        h1, h2, h3, h4 { color: var(--text-main); margin-top: 0; font-weight: 600; }
+        h1 { font-size: 1.6rem; margin-bottom: 5px; letter-spacing: -0.02em; }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 25px; }
+
+        /* ===== Top Toolbar (Matching Reference) ===== */
+        .toolbar {
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+            background: var(--bg-card);
+            padding: 12px 16px; border-radius: 12px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 24px;
+        }
+        
+        .unit-select {
+            padding: 8px 14px; border: 1px solid var(--border-light);
+            border-radius: 8px; background: #fff; color: var(--text-main);
+            font-weight: 500; font-size: 0.9rem; outline: none;
+            cursor: pointer;
+        }
+
+        /* ===== Button System ===== */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 8px 16px; font-size: 0.9rem; font-weight: 500;
+            border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+            font-family: inherit; border: 1px solid transparent;
+        }
+        
+        .btn-primary {
+            background: var(--btn-primary-bg); color: #fff;
+        }
+        .btn-primary:hover { background: var(--btn-primary-hover); }
+
+        .btn-outline {
+            background: #fff; color: var(--text-main); border-color: var(--btn-outline-border);
+        }
+        .btn-outline:hover { background: var(--btn-outline-hover); }
+
+        .btn-danger-outline {
+            background: #fff; color: var(--fail); border-color: #fca5a5;
+        }
+        .btn-danger-outline:hover { background: #fef2f2; }
+
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
+
+        /* ===== Case Layout ===== */
+        .cases-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; margin-top: 10px;
+        }
+
+        .case-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .case-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 24px; border-bottom: 1px solid var(--border-light);
+            background: #fff;
+        }
+        .case-header h2 { margin: 0; font-size: 1.1rem; border: none; padding: 0; }
+        .case-num { color: var(--text-muted); font-weight: 400; }
+
+        /* ===== Input Form Sections ===== */
+        .case-body { padding: 24px; }
+        
+        .grid-inputs {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+        }
+
+        .input-section {
+            background: var(--bg-section);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+        .input-section h3 {
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;
+            color: var(--text-muted); margin-bottom: 16px;
+            border-bottom: none; padding-bottom: 0;
+        }
+
+        .input-group { margin-bottom: 12px; }
+        .input-group:last-child { margin-bottom: 0; }
+        
+        label {
+            display: block; font-weight: 500; margin-bottom: 6px;
+            font-size: 0.75rem; color: var(--text-muted);
+        }
+        
+        input[type="number"], select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-light);
+            border-radius: 6px; font-family: inherit; font-size: 0.9rem;
+            background: #fff; color: var(--text-main);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input[type="number"]:focus, select:focus {
+            outline: none; border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        hr { border: 0; border-top: 1px dashed var(--border-light); margin: 16px 0; }
+
+        /* ===== Case Actions ===== */
+        .case-actions-bottom {
+            display: flex; gap: 12px; margin-top: 24px;
+            padding-top: 20px; border-top: 1px solid var(--border-light);
+        }
+        .case-actions-bottom .btn { flex: 1; padding: 12px; font-size: 0.95rem; }
+
+        /* ===== Results Section ===== */
+        .results-section { display: none; padding: 24px; border-top: 1px solid var(--border-light); background: #fff; }
+        .results-section.calculated { display: block; }
+        
+        .step {
+            background: var(--bg-section); border: 1px solid var(--border-light);
+            border-radius: 8px; padding: 16px 20px; margin-bottom: 16px;
+        }
+        .step h3 { font-size: 1rem; margin-bottom: 12px; border-bottom: none; padding-bottom: 0; }
+        
+        .formula-block {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: #fff; padding: 14px; border-radius: 6px;
+            margin: 10px 0; border: 1px solid var(--border-light);
+            overflow-x: auto; white-space: pre-wrap; font-size: 0.85rem;
+            color: var(--text-main);
+        }
+        .calc-line { margin-bottom: 6px; display: block; }
+        
+        .status-pass { color: var(--pass); font-weight: 600; }
+        .status-fail { color: var(--fail); font-weight: 600; }
+        .status-warn { color: var(--warn); font-weight: 600; }
+
+        .detail-box {
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+            padding: 16px; border-radius: 8px; margin-top: 12px;
+            color: #166534; font-size: 0.9rem;
+        }
+
+        /* ===== Drawings ===== */
+        .drawing-container {
+            display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;
+        }
+        .drawing-box {
+            flex: 1 1 300px; background: #fff; border: 1px solid var(--border-light);
+            border-radius: 8px; padding: 16px; text-align: center;
+        }
+        .drawing-box h3 { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; border: none; padding: 0; }
+        .drawing-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+        /* ===== Input Summary Table ===== */
+        .input-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        .input-table td, .input-table th { border: 1px solid var(--border-light); padding: 10px 14px; text-align: left; }
+        .input-table th { background-color: var(--bg-section); font-weight: 500; color: var(--text-muted); width: 30%; }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--btn-primary-bg); color: white; padding: 12px 24px;
+            border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            font-size: 0.9rem; font-weight: 500; z-index: 9999; opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.error { background: var(--fail); }
+
+        /* ===== Print ===== */
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar, .cases-header, .case-actions-bottom, .remove-case-btn, .btn { display: none !important; }
+            .container { max-width: 100%; }
+            .case-block { border: none; margin-bottom: 0; page-break-after: always; }
+            .case-header { border-bottom: 2px solid #000; }
+            .results-section { display: block !important; padding: 0; border: none; }
+            .results-section:not(.calculated) { display: none !important; }
+            .input-section { background: #fff; border: 1px solid #ccc; page-break-inside: avoid; }
+            .step { background: #fff; page-break-inside: avoid; }
+            .formula-block { background: #fff; border: 1px solid #ccc; }
+            .drawing-container { display: block; }
+            .drawing-box { border: none; width: 100%; max-width: 100%; page-break-inside: avoid; margin-bottom: 20px; }
+            .drawing-box svg { width: 100%; max-width: 600px; }
+            .status-pass { color: #000; border-bottom: 1px solid #000; }
+            .status-fail { color: #000; text-decoration: underline; }
+        }
+
+        @media (max-width: 900px) {
+            .grid-inputs { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-<div class="master-container">
-    <div class="brand-header">
-        <div>
-            <div class="brand-main">KAJAL</div>
-            <div class="brand-sub">STRUCTURAL DESIGN STUDIO</div>
-            <div class="tagline"><i class="fas fa-arrow-right" style="margin-right:6px;"></i> Build Smarter, Build Stronger</div>
-        </div>
-        <div class="header-actions">
-            <div class="unit-toggle">
-                <i class="fas fa-ruler"></i>
-                <select id="unitSelect">
-                    <option value="mm" selected>mm (metric)</option>
-                    <option value="ft">ft (decimal)</option>
-                    <option value="ftin">ft-in (feet & inches)</option>
-                </select>
-            </div>
-            <button class="boq-btn" id="boqTabBtn"><i class="fas fa-calculator"></i> BOQ</button>
-            <button class="save-btn" id="saveProjectBtn"><i class="fas fa-save"></i> Save</button>
-            <button class="load-btn" id="loadProjectBtn"><i class="fas fa-folder-open"></i> Load</button>
-            <button class="print-btn" id="printFullBtn"><i class="fas fa-print"></i> Print</button>
-            <button class="excel-btn" id="excelFullBtn"><i class="fas fa-file-excel"></i> Excel</button>
-        </div>
+
+<div class="container">
+    <!-- Header -->
+    <h1>SHS Base Plate Design & Detailing</h1>
+    <p class="subtitle">As per <strong>IS 800:2007</strong> (Limit State Method)</p>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <select class="unit-select">
+            <option>📏 mm (metric)</option>
+        </select>
+        <button class="btn btn-primary" onclick="saveToLocalStorage(false)">💾 Save All</button>
+        <button class="btn btn-outline" onclick="exportJSON()">📤 Export</button>
+        <button class="btn btn-outline" onclick="importJSON()">📥 Import</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Print</button>
     </div>
 
-    <div class="component-tabs" id="mainTabs">
-        <button class="comp-btn active" data-comp="footing">Footings</button>
-        <button class="comp-btn" data-comp="column">Columns</button>
-        <button class="comp-btn" data-comp="beam">Beams</button>
-        <button class="comp-btn" data-comp="slab">Slabs</button>
+    <!-- Cases Header -->
+    <div class="cases-header">
+        <h2 style="font-size: 1.1rem; margin:0;">Design Cases</h2>
+        <button class="btn btn-outline" onclick="addCase()">+ Add Design Case</button>
     </div>
 
-    <div class="content-panel" id="fullContent">
-        <!-- FOOTING SECTION -->
-        <div id="footing-section" class="component-section active">
-            <h2 style="font-weight:400;">📐 Footing BBS</h2>
-            <div class="element-list">
-                <div class="list-header"><h3><i class="far fa-dot-circle"></i> Click footing to edit</h3><button class="add-btn" id="add-footing"><i class="fas fa-plus"></i> Add footing</button></div>
-                <div class="element-items" id="footing-tags"></div>
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
-                    <input type="text" id="new-footing-name" placeholder="e.g. F4" style="padding:0.6rem 1rem; border-radius:40px; border:1px solid #d8e0ea; width:200px;">
-                    <div class="input-group" style="width:120px;"><label>Quantity</label><input type="number" id="footing-count" value="1" min="1"></div>
-                </div>
-            </div>
-            <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-footing">F1</span></span></div>
-            <div class="input-grid">
-                <div class="input-group"><label id="fL-label">Lx (mm)</label><input id="fL" value="2000"></div>
-                <div class="input-group"><label id="fW-label">Ly (mm)</label><input id="fW" value="1500"></div>
-                <div class="input-group"><label id="fD-label">Depth (mm)</label><input id="fD" value="300"></div>
-                <div class="input-group"><label id="fCov-label">Cover (mm)</label><input id="fCov" value="50"></div>
-                <div class="input-group"><label>Mat</label><select id="fMatType"><option value="single">Single</option><option value="double" selected>Double</option></select></div>
-            </div>
-            <h3 style="font-weight:400;">⬇️ Bottom</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>X dia</label><select id="fBotXdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="fBotXsp-label">X sp (mm)</label><input id="fBotXsp" value="150"></div>
-                <div class="input-group"><label>Y dia</label><select id="fBotYdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="fBotYsp-label">Y sp (mm)</label><input id="fBotYsp" value="150"></div>
-            </div>
-            <h3 style="font-weight:400;">⬆️ Top</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>X dia</label><select id="fTopXdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="fTopXsp-label">X sp (mm)</label><input id="fTopXsp" value="150"></div>
-                <div class="input-group"><label>Y dia</label><select id="fTopYdia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="fTopYsp-label">Y sp (mm)</label><input id="fTopYsp" value="150"></div>
-            </div>
-            <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveFooting"><i class="far fa-save"></i> SAVE</button><button class="btn-calc" id="calcFooting"><i class="fas fa-calculator"></i> GENERATE</button></div>
-            <div class="chart-container"><canvas id="footingChart"></canvas></div>
-            <div id="footingDiaSummary" class="dia-summary"></div>
-            <div class="results-area" id="footingResult"><table><thead><tr><th>Element</th><th>Qty</th><th>Layer</th><th>Orientation</th><th>Ø</th><th>Nos.</th><th id="cutHeaderFooting">Cut(m)</th><th id="totalHeaderFooting">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="footingBody"></tbody></table><div class="summary-card" id="footingSummary"></div></div>
-        </div>
+    <!-- Cases Container -->
+    <div id="cases-container"></div>
 
-        <!-- COLUMN SECTION -->
-        <div id="column-section" class="component-section">
-            <h2 style="font-weight:400;">📏 Column BBS</h2>
-            <div class="element-list">
-                <div class="list-header"><h3><i class="far fa-dot-circle"></i> Click column to edit</h3><button class="add-btn" id="add-column"><i class="fas fa-plus"></i> Add column</button></div>
-                <div class="element-items" id="column-tags"></div>
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
-                    <input type="text" id="new-column-name" placeholder="e.g. C4" style="padding:0.6rem 1rem; border-radius:40px; border:1px solid #d8e0ea; width:200px;">
-                    <div class="input-group" style="width:120px;"><label>Quantity</label><input type="number" id="column-count" value="1" min="1"></div>
-                </div>
-            </div>
-            <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-column">C1</span></span></div>
-            <div class="input-grid">
-                <div class="input-group"><label id="colX-label">X (mm)</label><input id="colX" value="300"></div>
-                <div class="input-group"><label id="colY-label">Y (mm)</label><input id="colY" value="230"></div>
-                <div class="input-group"><label id="colH-label">Height (mm)</label><input id="colH" value="5700"></div>
-                <div class="input-group"><label id="colCov-label">Cover (mm)</label><input id="colCov" value="40"></div>
-                <div class="input-group"><label id="colLd-label">Ld (mm)</label><input id="colLd" value="800"></div>
-            </div>
-            <h3 style="font-weight:400;">🏛️ Corner bars</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Dia</label><select id="colCornerDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="16" selected>16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="colCornerQty" value="4"></div>
-            </div>
-            <h3 style="font-weight:400;">📏 Middle bars</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Dia</label><select id="colMiddleDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="colMiddleQty" value="4"></div>
-            </div>
-            <h3 style="font-weight:400;">🌀 Ties</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Dia</label><select id="colTieDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-            </div>
-            <div class="zone-info"><strong>Zones:</strong> Zone‑A ends, Zone‑B mid</div>
-            <div class="input-grid">
-                <div class="input-group"><label id="colTieSpA-label">Zone‑A sp (mm)</label><input id="colTieSpA" value="150"></div>
-                <div class="input-group"><label id="colTieSpB-label">Zone‑B sp (mm)</label><input id="colTieSpB" value="250"></div>
-                <div class="input-group"><label id="colZoneALen-label">Zone‑A len (mm)</label><input id="colZoneALen" value="1000"></div>
-            </div>
-            <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveColumn">SAVE</button><button class="btn-calc" id="calcColumn">GENERATE</button></div>
-            <div class="chart-container"><canvas id="columnChart"></canvas></div>
-            <div id="columnDiaSummary" class="dia-summary"></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Zone</th><th>Ø</th><th>Nos.</th><th id="cutHeaderColumn">Cut(m)</th><th id="totalHeaderColumn">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="columnBody"></tbody></table><div class="summary-card" id="columnSummary"></div></div>
-        </div>
-
-        <!-- BEAM SECTION -->
-        <div id="beam-section" class="component-section">
-            <h2 style="font-weight:400;">📦 Beam BBS</h2>
-            <div class="element-list">
-                <div class="list-header"><h3><i class="far fa-dot-circle"></i> Click beam to edit</h3><button class="add-btn" id="add-beam"><i class="fas fa-plus"></i> Add beam</button></div>
-                <div class="element-items" id="beam-tags"></div>
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
-                    <input type="text" id="new-beam-name" placeholder="e.g. B103" style="padding:0.6rem 1rem; border-radius:40px; border:1px solid #d8e0ea; width:200px;">
-                    <div class="input-group" style="width:120px;"><label>Quantity</label><input type="number" id="beam-count" value="1" min="1"></div>
-                </div>
-            </div>
-            <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-beam">B101</span></span></div>
-            <div class="input-grid">
-                <div class="input-group"><label id="bw-label">Width (mm)</label><input id="bw" value="300"></div>
-                <div class="input-group"><label id="bd-label">Depth (mm)</label><input id="bd" value="380"></div>
-                <div class="input-group"><label id="bSpan-label">Span (mm)</label><input id="bSpan" value="2500"></div>
-                <div class="input-group"><label id="bCov-label">Cover (mm)</label><input id="bCov" value="25"></div>
-                <div class="input-group"><label id="bLd-label">Ld (mm)</label><input id="bLd" value="600"></div>
-            </div>
-            <h3 style="font-weight:400;">⬇️ Bottom</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Straight dia</label><select id="bBotDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="bBotQty" value="2"></div>
-                <div class="input-group"><label>Cranked dia</label><select id="bCrankDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="bCrankQty" value="2"></div>
-            </div>
-            <h3 style="font-weight:400;">⬆️ Top</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Dia</label><select id="bTopDia"><option value="6">6</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="bTopQty" value="2"></div>
-            </div>
-            <h3 style="font-weight:400;">➕ Extra</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Support dia</label><select id="bExtraSupDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="bExtraSupQty" value="2"></div>
-                <div class="input-group"><label id="bExtraSupLen-label">L/4 len (mm)</label><input id="bExtraSupLen" value="625"></div>
-                <div class="input-group"><label>Mid dia</label><select id="bExtraMidDia"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label>No.</label><input id="bExtraMidQty" value="2"></div>
-                <div class="input-group"><label id="bExtraMidLen-label">L/4 len (mm)</label><input id="bExtraMidLen" value="625"></div>
-            </div>
-            <h3 style="font-weight:400;">🌀 Stirrups</h3>
-            <div class="input-grid">
-                <div class="input-group"><label>Dia</label><select id="bStirDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="bStirSpA-label">Zone‑A sp (mm)</label><input id="bStirSpA" value="150"></div>
-                <div class="input-group"><label id="bStirSpB-label">Zone‑B sp (mm)</label><input id="bStirSpB" value="250"></div>
-            </div>
-            <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveBeam">SAVE</button><button class="btn-calc" id="calcBeam">GENERATE</button></div>
-            <div class="chart-container"><canvas id="beamChart"></canvas></div>
-            <div id="beamDiaSummary" class="dia-summary"></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Type</th><th>Ø</th><th>Nos.</th><th id="cutHeaderBeam">Cut(m)</th><th id="totalHeaderBeam">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="beamBody"></tbody></table><div class="summary-card" id="beamSummary"></div></div>
-        </div>
-
-        <!-- SLAB SECTION -->
-        <div id="slab-section" class="component-section">
-            <h2 style="font-weight:400;">🧱 Slab BBS</h2>
-            <div class="element-list">
-                <div class="list-header"><h3><i class="far fa-dot-circle"></i> Click slab to edit</h3><button class="add-btn" id="add-slab"><i class="fas fa-plus"></i> Add slab</button></div>
-                <div class="element-items" id="slab-tags"></div>
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
-                    <input type="text" id="new-slab-name" placeholder="e.g. S3" style="padding:0.6rem 1rem; border-radius:40px; border:1px solid #d8e0ea; width:200px;">
-                    <div class="input-group" style="width:120px;"><label>Quantity</label><input type="number" id="slab-count" value="1" min="1"></div>
-                </div>
-            </div>
-            <div style="background:#f5f8fe; padding:0.7rem 1.5rem; border-radius:40px; margin-bottom:1.5rem;"><span>Editing: <span id="current-slab">S1</span></span></div>
-            <div class="input-grid">
-                <div class="input-group"><label id="sL-label">Lx (mm)</label><input id="sL" value="5000"></div>
-                <div class="input-group"><label id="sW-label">Ly (mm)</label><input id="sW" value="5000"></div>
-                <div class="input-group"><label id="sBeam-label">Beam width (mm)</label><input id="sBeam" value="300"></div>
-                <div class="input-group"><label id="sCov-label">Cover (mm)</label><input id="sCov" value="20"></div>
-                <div class="input-group"><label>Main dia</label><select id="sMainDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="sMainSp-label">Main sp (mm)</label><input id="sMainSp" value="200"></div>
-                <div class="input-group"><label>Extra dia</label><select id="sExtraDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-                <div class="input-group"><label id="sExtraSp-label">Extra sp (mm)</label><input id="sExtraSp" value="125"></div>
-                <div class="input-group"><label id="sExtraLen-label">Extra len (mm)</label><input id="sExtraLen" value="1500"></div>
-                <div class="input-group"><label>Top dia</label><select id="sTopDia"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></div>
-            </div>
-            <div style="display:flex; gap:1rem;"><button class="btn-calc" id="saveSlab">SAVE</button><button class="btn-calc" id="calcSlab">GENERATE</button></div>
-            <div class="chart-container"><canvas id="slabChart"></canvas></div>
-            <div id="slabDiaSummary" class="dia-summary"></div>
-            <div class="results-area"><table><thead><tr><th>Element</th><th>Qty</th><th>Description</th><th>Ø</th><th>Nos</th><th id="cutHeaderSlab">Cut(m)</th><th id="totalHeaderSlab">Total(m)</th><th>Bars (12m)</th><th>Wt(kg)</th></tr></thead><tbody id="slabBody"></tbody></table><div class="summary-card" id="slabSummary"></div></div>
-        </div>
-
-        <!-- BOQ SECTION -->
-        <div id="boq-section" class="boq-section">
-            <h2 style="font-weight:400;">💰 Bill of Quantities (BOQ)</h2>
-            
-            <!-- Steel Rates -->
-            <div class="boq-table">
-                <h3>🔩 Steel Bar Rates (per kg)</h3>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-bottom:1rem;">
-                    <div class="input-group"><label>8mm (₹/kg)</label><input type="number" id="rate8" class="rate-input" value="65" step="0.01"></div>
-                    <div class="input-group"><label>10mm (₹/kg)</label><input type="number" id="rate10" class="rate-input" value="63" step="0.01"></div>
-                    <div class="input-group"><label>12mm (₹/kg)</label><input type="number" id="rate12" class="rate-input" value="62" step="0.01"></div>
-                    <div class="input-group"><label>16mm (₹/kg)</label><input type="number" id="rate16" class="rate-input" value="61" step="0.01"></div>
-                    <div class="input-group"><label>20mm (₹/kg)</label><input type="number" id="rate20" class="rate-input" value="60" step="0.01"></div>
-                    <div class="input-group"><label>25mm (₹/kg)</label><input type="number" id="rate25" class="rate-input" value="60" step="0.01"></div>
-                    <div class="input-group"><label>32mm (₹/kg)</label><input type="number" id="rate32" class="rate-input" value="59" step="0.01"></div>
-                </div>
-            </div>
-
-            <!-- Concrete Rates -->
-            <div class="boq-table">
-                <h3>🧱 Concrete Mix Design (M25 Grade - 1:1:2)</h3>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-bottom:1rem;">
-                    <div class="input-group"><label>Cement (₹/bag)</label><input type="number" id="cementRate" class="rate-input" value="400" step="0.01"></div>
-                    <div class="input-group"><label>Sand (₹/cu.m)</label><input type="number" id="sandRate" class="rate-input" value="1200" step="0.01"></div>
-                    <div class="input-group"><label>Aggregate (₹/cu.m)</label><input type="number" id="aggrRate" class="rate-input" value="1500" step="0.01"></div>
-                </div>
-                <p style="font-size:0.8rem; color:#70859c;">M25 Mix: 1 part Cement : 1 part Sand : 2 parts Aggregate | 1 cu.m concrete ≈ 8 bags cement, 0.42 cu.m sand, 0.84 cu.m aggregate</p>
-            </div>
-
-            <button class="btn-calc" id="calcBOQ"><i class="fas fa-calculator"></i> GENERATE BOQ</button>
-
-            <div id="boqResults" style="display:none;">
-                <div class="boq-table">
-                    <h3>📊 Steel Quantity & Cost</h3>
-                    <table>
-                        <thead><tr><th>Diameter</th><th>Weight (kg)</th><th>Rate (₹/kg)</th><th>Cost (₹)</th></tr></thead>
-                        <tbody id="steelBOQBody"></tbody>
-                        <tfoot><tr class="total-row"><td><strong>TOTAL STEEL</strong></td><td id="totalSteelWt"></td><td></td><td id="totalSteelCost"></td></tr></tfoot>
-                    </table>
-                </div>
-
-                <div class="boq-table">
-                    <h3>🏗️ Concrete Quantity & Cost</h3>
-                    <table>
-                        <thead><tr><th>Component</th><th>Volume (cu.m)</th><th>Cement (bags)</th><th>Sand (cu.m)</th><th>Aggregate (cu.m)</th></tr></thead>
-                        <tbody id="concreteBOQBody"></tbody>
-                        <tfoot>
-                            <tr class="total-row"><td><strong>TOTAL</strong></td><td id="totalConcreteVol"></td><td id="totalCement"></td><td id="totalSand"></td><td id="totalAggregate"></td></tr>
-                            <tr class="total-row"><td><strong>COST (₹)</strong></td><td></td><td id="cementCost"></td><td id="sandCost"></td><td id="aggrCost"></td></tr>
-                        </tfoot>
-                    </table>
-                </div>
-
-                <div class="summary-card" style="background:#d0e2ff; border-left:4px solid #1e2b3c; font-size:1.2rem;">
-                    <strong>💰 TOTAL PROJECT COST: <span id="grandTotal" style="color:#1e2b3c;"></span></strong>
-                </div>
-            </div>
-        </div>
-
-        <!-- GLOBAL SUMMARY -->
-        <div class="global-summary" id="globalSummaryBlock">
-            <h2 style="font-weight:500;">📋 PROJECT TOTAL</h2>
-            <div class="summary-stats" id="globalStats"></div>
-            <div style="margin-top:1rem;" id="globalBreakdown"></div>
-        </div>
-    </div>
-
-    <div class="studio-footer">
-        <div>© 2026 · <strong>KAJAL STUDIO</strong> · All rights reserved</div>
-        <div><span><i class="fas fa-phone-alt"></i> 9390396951</span> <span><i class="far fa-envelope"></i> designbykajal786@gmail.com</span></div>
-    </div>
-    <div class="print-contact-footer">KAJAL STRUCTURAL DESIGN STUDIO · 9390396951 · designbykajal786@gmail.com</div>
 </div>
 
+<div id="app-toast" class="toast"></div>
+
 <script>
-(function() {
-    // ----- data (stored in mm) -----
-    let footingDesigns = { 'F1': { L:2000, W:1500, D:300, cov:50, matType:'double', botXdia:12, botXsp:150, botYdia:12, botYsp:150, topXdia:12, topXsp:150, topYdia:12, topYsp:150, count:1 } };
-    let columnDesigns = { 'C1': { colX:300, colY:230, H:5700, cov:40, Ld:800, cornerDia:16, cornerQty:4, middleDia:12, middleQty:4, tieDia:8, spA:150, spB:250, zoneALen:1000, count:1 } };
-    let beamDesigns = { 'B101': { bw:300, bd:380, span:2500, cov:25, Ld:600, botDia:12, botQty:2, crankDia:12, crankQty:2, topDia:10, topQty:2, extraSupDia:12, extraSupQty:2, extraSupLen:625, extraMidDia:12, extraMidQty:2, extraMidLen:625, stirDia:8, spA:150, spB:250, count:1 } };
-    let slabDesigns = { 'S1': { L:5000, W:5000, beam:300, cov:20, mainDia:8, mainSp:200, extraDia:8, extraSp:125, extraLen:1500, topDia:8, count:1 } };
+/* =========================================================
+   SAVE / RESTORE / EXPORT / IMPORT
+   ========================================================= */
+const STORAGE_KEY = 'shs_base_plate_designs_v1';
+let autoSaveTimer = null;
+let statusTimeout = null;
 
-    let footings = ['F1'], columns = ['C1'], beams = ['B101'], slabs = ['S1'];
-    let currentFooting='F1', currentColumn='C1', currentBeam='B101', currentSlab='S1';
+function showToast(msg, isError) {
+    const toast = document.getElementById('app-toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.toggle('error', !!isError);
+    toast.classList.add('show');
+    clearTimeout(statusTimeout);
+    statusTimeout = setTimeout(() => toast.classList.remove('show'), 2600);
+}
 
-    let footingChart, columnChart, beamChart, slabChart;
-    let footingHTML='', columnHTML='', beamHTML='', slabHTML='';
-    let footingWt=0, columnWt=0, beamWt=0, slabWt=0;
-
-    // Store weight by diameter for BOQ
-    let steelByDia = {};
-
-    // ----- UNIT CONVERSION -----
-    let currentUnit = 'mm';
-    const MM_PER_FT = 304.8;
-    const FT_PER_MM = 1 / 304.8;
-    const BAR_LENGTH = 12000;
-
-    function mmToFt(mm) { return mm * FT_PER_MM; }
-    function ftToMm(ft) { return ft * MM_PER_FT; }
-
-    function formatInputValue(mmValue) {
-        if (currentUnit === 'ft' || currentUnit === 'ftin') return mmToFt(mmValue).toFixed(3);
-        return mmValue.toFixed(0);
-    }
-
-    function parseInputValue(str) {
-        let val = parseFloat(str);
-        if (isNaN(val)) val = 0;
-        if (currentUnit === 'ft' || currentUnit === 'ftin') return ftToMm(val);
-        return val;
-    }
-
-    function formatCutLength(mmValue) {
-        if (currentUnit === 'ft') return mmToFt(mmValue).toFixed(3) + ' ft';
-        else if (currentUnit === 'ftin') {
-            let totalFt = mmToFt(mmValue);
-            let ft = Math.floor(totalFt);
-            let inches = ((totalFt - ft) * 12).toFixed(2);
-            if (inches === '12.00') { ft++; inches = '0.00'; }
-            return ft + "' " + inches + '"';
-        }
-        return (mmValue / 1000).toFixed(3) + ' m';
-    }
-
-    function formatTotalLength(mmValue) {
-        return formatCutLength(mmValue);
-    }
-
-    function calcBars12m(totalMm) {
-        return Math.ceil(totalMm / BAR_LENGTH);
-    }
-
-    function updateUnitLabelsAndHeaders() {
-        let unitLabel = currentUnit === 'mm' ? 'mm' : 'ft';
-        let cutUnit = currentUnit === 'mm' ? 'm' : (currentUnit === 'ft' ? 'ft' : 'ft-in');
-        document.querySelectorAll('[id$="-label"]').forEach(el => {
-            el.textContent = el.textContent.replace(/\(.*\)/, `(${unitLabel})`);
+function collectAllCases() {
+    const cases = [];
+    document.querySelectorAll('.case-block').forEach((block) => {
+        const n = parseInt(block.id.replace('case-', ''), 10);
+        const $ = (id) => document.getElementById(id + '_' + n);
+        if (!$('Pu')) return;
+        cases.push({
+            Pu: $('Pu').value, Mx: $('Mx').value, Mz: $('Mz').value,
+            Vz: $('Vz').value, Vx: $('Vx').value,
+            D: $('D').value, t: $('t').value, L: $('L').value, B: $('B').value,
+            fck: $('fck').value, fy: $('fy').value,
+            numBolts: $('numBolts').value,
+            boltGrade: $('boltGrade').value,
+            boltSize: $('boltSize').value,
+            edgeDist: $('edgeDist').value,
+            bk: $('bk').value, hk: $('hk').value, tk: $('tk').value,
+            calculated: document.getElementById('results_' + n).classList.contains('calculated')
         });
-        ['Footing','Column','Beam','Slab'].forEach(type => {
-            document.getElementById('cutHeader'+type).textContent = `Cut(${cutUnit})`;
-            document.getElementById('totalHeader'+type).textContent = `Total(${cutUnit})`;
-        });
-    }
+    });
+    return cases;
+}
 
-    const r2 = v => Math.round(v*100)/100;
-    const uw = d => d*d/162;
+function saveToLocalStorage(silent) {
+    try {
+        const data = { version: 1, savedAt: new Date().toISOString(), cases: collectAllCases() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        if (!silent) showToast('✅ All ' + data.cases.length + ' base plate case(s) saved.');
+        return true;
+    } catch (e) {
+        if (!silent) showToast('❌ Save failed: ' + e.message, true);
+        return false;
+    }
+}
 
-    // ----- LOAD FUNCTIONS -----
-    function loadFooting(name) {
-        if (!footingDesigns[name]) footingDesigns[name] = { ...footingDesigns['F1'] };
-        let d = footingDesigns[name];
-        document.getElementById('fL').value = formatInputValue(d.L);
-        document.getElementById('fW').value = formatInputValue(d.W);
-        document.getElementById('fD').value = formatInputValue(d.D);
-        document.getElementById('fCov').value = formatInputValue(d.cov);
-        document.getElementById('fMatType').value = d.matType;
-        document.getElementById('fBotXdia').value = d.botXdia;
-        document.getElementById('fBotXsp').value = formatInputValue(d.botXsp);
-        document.getElementById('fBotYdia').value = d.botYdia;
-        document.getElementById('fBotYsp').value = formatInputValue(d.botYsp);
-        document.getElementById('fTopXdia').value = d.topXdia;
-        document.getElementById('fTopXsp').value = formatInputValue(d.topXsp);
-        document.getElementById('fTopYdia').value = d.topYdia;
-        document.getElementById('fTopYsp').value = formatInputValue(d.topYsp);
-        document.getElementById('footing-count').value = d.count||1;
-        document.getElementById('current-footing').textContent = name;
-    }
+function autoSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => { saveToLocalStorage(true); }, 600);
+}
 
-    function loadColumn(name) {
-        if (!columnDesigns[name]) columnDesigns[name] = { ...columnDesigns['C1'] };
-        let d = columnDesigns[name];
-        document.getElementById('colX').value = formatInputValue(d.colX);
-        document.getElementById('colY').value = formatInputValue(d.colY);
-        document.getElementById('colH').value = formatInputValue(d.H);
-        document.getElementById('colCov').value = formatInputValue(d.cov);
-        document.getElementById('colLd').value = formatInputValue(d.Ld);
-        document.getElementById('colCornerDia').value = d.cornerDia;
-        document.getElementById('colCornerQty').value = d.cornerQty;
-        document.getElementById('colMiddleDia').value = d.middleDia;
-        document.getElementById('colMiddleQty').value = d.middleQty;
-        document.getElementById('colTieDia').value = d.tieDia;
-        document.getElementById('colTieSpA').value = formatInputValue(d.spA);
-        document.getElementById('colTieSpB').value = formatInputValue(d.spB);
-        document.getElementById('colZoneALen').value = formatInputValue(d.zoneALen);
-        document.getElementById('column-count').value = d.count||1;
-        document.getElementById('current-column').textContent = name;
-    }
+function restoreFromData(casesData) {
+    clearTimeout(autoSaveTimer);
+    const container = document.getElementById('cases-container');
+    container.innerHTML = '';
+    caseCounter = 0;
+    casesData.forEach((cd) => {
+        const n = addCase();
+        const $ = (id) => document.getElementById(id + '_' + n);
+        if (!$('Pu')) return;
+        $('Pu').value = cd.Pu; $('Mx').value = cd.Mx; $('Mz').value = cd.Mz;
+        $('Vz').value = cd.Vz; $('Vx').value = cd.Vx;
+        $('D').value = cd.D; $('t').value = cd.t; $('L').value = cd.L; $('B').value = cd.B;
+        $('fck').value = cd.fck; $('fy').value = cd.fy;
+        $('numBolts').value = cd.numBolts;
+        $('boltGrade').value = cd.boltGrade;
+        $('boltSize').value = cd.boltSize;
+        $('edgeDist').value = cd.edgeDist;
+        $('bk').value = cd.bk; $('hk').value = cd.hk; $('tk').value = cd.tk;
+        if (cd.calculated) calculateDesign(n);
+    });
+}
 
-    function loadBeam(name) {
-        if (!beamDesigns[name]) beamDesigns[name] = { ...beamDesigns['B101'] };
-        let d = beamDesigns[name];
-        document.getElementById('bw').value = formatInputValue(d.bw);
-        document.getElementById('bd').value = formatInputValue(d.bd);
-        document.getElementById('bSpan').value = formatInputValue(d.span);
-        document.getElementById('bCov').value = formatInputValue(d.cov);
-        document.getElementById('bLd').value = formatInputValue(d.Ld);
-        document.getElementById('bBotDia').value = d.botDia;
-        document.getElementById('bBotQty').value = d.botQty;
-        document.getElementById('bCrankDia').value = d.crankDia;
-        document.getElementById('bCrankQty').value = d.crankQty;
-        document.getElementById('bTopDia').value = d.topDia;
-        document.getElementById('bTopQty').value = d.topQty;
-        document.getElementById('bExtraSupDia').value = d.extraSupDia;
-        document.getElementById('bExtraSupQty').value = d.extraSupQty;
-        document.getElementById('bExtraSupLen').value = formatInputValue(d.extraSupLen);
-        document.getElementById('bExtraMidDia').value = d.extraMidDia;
-        document.getElementById('bExtraMidQty').value = d.extraMidQty;
-        document.getElementById('bExtraMidLen').value = formatInputValue(d.extraMidLen);
-        document.getElementById('bStirDia').value = d.stirDia;
-        document.getElementById('bStirSpA').value = formatInputValue(d.spA);
-        document.getElementById('bStirSpB').value = formatInputValue(d.spB);
-        document.getElementById('beam-count').value = d.count||1;
-        document.getElementById('current-beam').textContent = name;
-    }
+function exportJSON() {
+    const data = { version: 1, exportedAt: new Date().toISOString(), cases: collectAllCases() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    a.download = 'shs-base-plate-designs-' + ts + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('✅ Exported ' + data.cases.length + ' case(s) to file.');
+}
 
-    function loadSlab(name) {
-        if (!slabDesigns[name]) slabDesigns[name] = { ...slabDesigns['S1'] };
-        let d = slabDesigns[name];
-        document.getElementById('sL').value = formatInputValue(d.L);
-        document.getElementById('sW').value = formatInputValue(d.W);
-        document.getElementById('sBeam').value = formatInputValue(d.beam);
-        document.getElementById('sCov').value = formatInputValue(d.cov);
-        document.getElementById('sMainDia').value = d.mainDia;
-        document.getElementById('sMainSp').value = formatInputValue(d.mainSp);
-        document.getElementById('sExtraDia').value = d.extraDia;
-        document.getElementById('sExtraSp').value = formatInputValue(d.extraSp);
-        document.getElementById('sExtraLen').value = formatInputValue(d.extraLen);
-        document.getElementById('sTopDia').value = d.topDia;
-        document.getElementById('slab-count').value = d.count||1;
-        document.getElementById('current-slab').textContent = name;
-    }
-
-    // ----- SAVE FUNCTIONS -----
-    function saveCurrentFooting() {
-        let name = currentFooting;
-        footingDesigns[name] = {
-            L: parseInputValue(fL.value), W: parseInputValue(fW.value), D: parseInputValue(fD.value), cov: parseInputValue(fCov.value), matType: fMatType.value,
-            botXdia: +fBotXdia.value, botXsp: parseInputValue(fBotXsp.value), botYdia: +fBotYdia.value, botYsp: parseInputValue(fBotYsp.value),
-            topXdia: +fTopXdia.value, topXsp: parseInputValue(fTopXsp.value), topYdia: +fTopYdia.value, topYsp: parseInputValue(fTopYsp.value),
-            count: +document.getElementById('footing-count').value
-        };
-    }
-    function saveCurrentColumn() {
-        let name = currentColumn;
-        columnDesigns[name] = {
-            colX: parseInputValue(colX.value), colY: parseInputValue(colY.value), H: parseInputValue(colH.value), cov: parseInputValue(colCov.value), Ld: parseInputValue(colLd.value),
-            cornerDia: +colCornerDia.value, cornerQty: +colCornerQty.value,
-            middleDia: +colMiddleDia.value, middleQty: +colMiddleQty.value,
-            tieDia: +colTieDia.value, spA: parseInputValue(colTieSpA.value), spB: parseInputValue(colTieSpB.value), zoneALen: parseInputValue(colZoneALen.value),
-            count: +document.getElementById('column-count').value
-        };
-    }
-    function saveCurrentBeam() {
-        let name = currentBeam;
-        beamDesigns[name] = {
-            bw: parseInputValue(bw.value), bd: parseInputValue(bd.value), span: parseInputValue(bSpan.value), cov: parseInputValue(bCov.value), Ld: parseInputValue(bLd.value),
-            botDia: +bBotDia.value, botQty: +bBotQty.value, crankDia: +bCrankDia.value, crankQty: +bCrankQty.value,
-            topDia: +bTopDia.value, topQty: +bTopQty.value,
-            extraSupDia: +bExtraSupDia.value, extraSupQty: +bExtraSupQty.value, extraSupLen: parseInputValue(bExtraSupLen.value),
-            extraMidDia: +bExtraMidDia.value, extraMidQty: +bExtraMidQty.value, extraMidLen: parseInputValue(bExtraMidLen.value),
-            stirDia: +bStirDia.value, spA: parseInputValue(bStirSpA.value), spB: parseInputValue(bStirSpB.value),
-            count: +document.getElementById('beam-count').value
-        };
-    }
-    function saveCurrentSlab() {
-        let name = currentSlab;
-        slabDesigns[name] = {
-            L: parseInputValue(sL.value), W: parseInputValue(sW.value), beam: parseInputValue(sBeam.value), cov: parseInputValue(sCov.value),
-            mainDia: +sMainDia.value, mainSp: parseInputValue(sMainSp.value),
-            extraDia: +sExtraDia.value, extraSp: parseInputValue(sExtraSp.value), extraLen: parseInputValue(sExtraLen.value),
-            topDia: +sTopDia.value, count: +document.getElementById('slab-count').value
-        };
-    }
-
-    // ----- CALCULATION FUNCTIONS -----
-    function calculateFooting() {
-        saveCurrentFooting();
-        let totalWt=0, rows='', diaCount={}, diaWt={};
-        footings.forEach(f => {
-            let d = footingDesigns[f]; if (!d) return;
-            let cnt = d.count||1, L=d.L, W=d.W, D=d.D, cov=d.cov, mat=d.matType;
-            let calc = (len, perp, dia, sp) => {
-                let bar = len-2*cov, bend = 2*(D-2*cov);
-                let cut = bar+bend-2*2*dia;
-                let nos = Math.floor((perp-2*cov)/sp)+1;
-                let total = nos*cut*cnt;
-                let wt = nos*cut/1000*uw(dia)*cnt;
-                diaCount[dia] = (diaCount[dia]||0) + nos*cnt;
-                diaWt[dia] = (diaWt[dia]||0) + wt;
-                return { cut, nos, total, wt, bars12m: calcBars12m(total) };
-            };
-            let bx = calc(L, W, d.botXdia, d.botXsp);
-            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>X</td><td>${d.botXdia}</td><td>${bx.nos}</td><td>${formatCutLength(bx.cut)}</td><td>${formatTotalLength(bx.total)}</td><td>${bx.bars12m}</td><td>${r2(bx.wt)}</td></tr>`;
-            totalWt += bx.wt;
-            let by = calc(W, L, d.botYdia, d.botYsp);
-            rows += `<tr><td>${f}</td><td>${cnt}</td><td>Bottom</td><td>Y</td><td>${d.botYdia}</td><td>${by.nos}</td><td>${formatCutLength(by.cut)}</td><td>${formatTotalLength(by.total)}</td><td>${by.bars12m}</td><td>${r2(by.wt)}</td></tr>`;
-            totalWt += by.wt;
-            if (mat==='double') {
-                let tx = calc(L, W, d.topXdia, d.topXsp);
-                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>X</td><td>${d.topXdia}</td><td>${tx.nos}</td><td>${formatCutLength(tx.cut)}</td><td>${formatTotalLength(tx.total)}</td><td>${tx.bars12m}</td><td>${r2(tx.wt)}</td></tr>`;
-                totalWt += tx.wt;
-                let ty = calc(W, L, d.topYdia, d.topYsp);
-                rows += `<tr><td>${f}</td><td>${cnt}</td><td>Top</td><td>Y</td><td>${d.topYdia}</td><td>${ty.nos}</td><td>${formatCutLength(ty.cut)}</td><td>${formatTotalLength(ty.total)}</td><td>${ty.bars12m}</td><td>${r2(ty.wt)}</td></tr>`;
-                totalWt += ty.wt;
+function importJSON() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (!data.cases || !Array.isArray(data.cases) || data.cases.length === 0) {
+                    throw new Error('No cases found in file');
+                }
+                restoreFromData(data.cases);
+                saveToLocalStorage(true);
+                showToast('✅ Imported ' + data.cases.length + ' case(s) successfully.');
+            } catch (err) {
+                showToast('❌ Import failed: ' + err.message, true);
             }
-        });
-        footingWt = totalWt;
-        document.getElementById('footingBody').innerHTML = rows;
-        document.getElementById('footingSummary').innerHTML = `<span>🧾 Total footing steel: ${r2(footingWt)} kg</span>`;
-        updateDiaSummary('footing', diaCount);
-        updateFootingChart(diaCount);
-        captureFooting(); updateGlobal();
-        updateSteelByDia('footing', diaWt);
-    }
-
-    function calculateColumn() {
-        saveCurrentColumn();
-        let totalWt=0, rows='', diaCount={}, diaWt={};
-        columns.forEach(c => {
-            let d = columnDesigns[c]; if (!d) return;
-            let cnt = d.count||1, H=d.H, cov=d.cov, X=d.colX, Y=d.colY;
-            let longCut = H;
-            let cornerTot = d.cornerQty*longCut*cnt;
-            let cornerWt = cornerTot/1000*uw(d.cornerDia);
-            diaCount[d.cornerDia] = (diaCount[d.cornerDia]||0) + d.cornerQty*cnt;
-            diaWt[d.cornerDia] = (diaWt[d.cornerDia]||0) + cornerWt;
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Corner</td><td>—</td><td>${d.cornerDia}</td><td>${d.cornerQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(cornerTot)}</td><td>${calcBars12m(cornerTot)}</td><td>${r2(cornerWt)}</td></tr>`;
-            totalWt += cornerWt;
-            let middleTot = d.middleQty*longCut*cnt;
-            let middleWt = middleTot/1000*uw(d.middleDia);
-            diaCount[d.middleDia] = (diaCount[d.middleDia]||0) + d.middleQty*cnt;
-            diaWt[d.middleDia] = (diaWt[d.middleDia]||0) + middleWt;
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Middle</td><td>—</td><td>${d.middleDia}</td><td>${d.middleQty}</td><td>${formatCutLength(longCut)}</td><td>${formatTotalLength(middleTot)}</td><td>${calcBars12m(middleTot)}</td><td>${r2(middleWt)}</td></tr>`;
-            totalWt += middleWt;
-            let a = X-2*cov, b = Y-2*cov;
-            let peri = 2*(a+b), hook = 2*12*d.tieDia, bend = 3*2*d.tieDia+2*3*d.tieDia;
-            let tieCut = peri+hook-bend;
-            let zoneA = Math.min(d.zoneALen, H/3);
-            let zoneACnt = Math.floor(zoneA/d.spA)+1;
-            let zoneB = H-2*zoneA;
-            let zoneBCnt = zoneB>0 ? Math.floor(zoneB/d.spB)-1 : 0; if (zoneBCnt<0) zoneBCnt=0;
-            let tieNos = zoneACnt*2 + zoneBCnt;
-            let tieTot = tieNos*tieCut*cnt;
-            let tieWt = tieTot/1000*uw(d.tieDia);
-            diaCount[d.tieDia] = (diaCount[d.tieDia]||0) + tieNos*cnt;
-            diaWt[d.tieDia] = (diaWt[d.tieDia]||0) + tieWt;
-            rows += `<tr><td>${c}</td><td>${cnt}</td><td>Ties</td><td>A+B</td><td>${d.tieDia}</td><td>${tieNos}</td><td>${formatCutLength(tieCut)}</td><td>${formatTotalLength(tieTot)}</td><td>${calcBars12m(tieTot)}</td><td>${r2(tieWt)}</td></tr>`;
-            totalWt += tieWt;
-        });
-        columnWt = totalWt;
-        document.getElementById('columnBody').innerHTML = rows;
-        document.getElementById('columnSummary').innerHTML = `<span>🧾 Total column steel: ${r2(columnWt)} kg</span>`;
-        updateDiaSummary('column', diaCount);
-        updateColumnChart(diaCount);
-        captureColumn(); updateGlobal();
-        updateSteelByDia('column', diaWt);
-    }
-
-    function calculateBeam() {
-        saveCurrentBeam();
-        let totalWt=0, rows='', diaCount={}, diaWt={};
-        beams.forEach(b => {
-            let d = beamDesigns[b]; if (!d) return;
-            let cnt = d.count||1;
-            let bottomCut = d.span+2*d.Ld-2*d.cov;
-            let botTot = d.botQty*bottomCut*cnt;
-            let botWt = botTot/1000*uw(d.botDia);
-            diaCount[d.botDia] = (diaCount[d.botDia]||0) + d.botQty*cnt;
-            diaWt[d.botDia] = (diaWt[d.botDia]||0) + botWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Bottom str</td><td>${d.botDia}</td><td>${d.botQty}</td><td>${formatCutLength(bottomCut)}</td><td>${formatTotalLength(botTot)}</td><td>${calcBars12m(botTot)}</td><td>${r2(botWt)}</td></tr>`;
-            totalWt += botWt;
-            let crankH = d.bd-2*d.cov;
-            let crankCut = d.span+2*d.Ld-2*d.cov+2*0.42*crankH;
-            let crankTot = d.crankQty*crankCut*cnt;
-            let crankWt = crankTot/1000*uw(d.crankDia);
-            diaCount[d.crankDia] = (diaCount[d.crankDia]||0) + d.crankQty*cnt;
-            diaWt[d.crankDia] = (diaWt[d.crankDia]||0) + crankWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Cranked</td><td>${d.crankDia}</td><td>${d.crankQty}</td><td>${formatCutLength(crankCut)}</td><td>${formatTotalLength(crankTot)}</td><td>${calcBars12m(crankTot)}</td><td>${r2(crankWt)}</td></tr>`;
-            totalWt += crankWt;
-            let topCut = d.span+2*d.Ld-2*d.cov;
-            let topTot = d.topQty*topCut*cnt;
-            let topWt = topTot/1000*uw(d.topDia);
-            diaCount[d.topDia] = (diaCount[d.topDia]||0) + d.topQty*cnt;
-            diaWt[d.topDia] = (diaWt[d.topDia]||0) + topWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Top</td><td>${d.topDia}</td><td>${d.topQty}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
-            totalWt += topWt;
-            let supCut = d.extraSupLen-d.cov;
-            let supTot = d.extraSupQty*2*supCut*cnt;
-            let supWt = supTot/1000*uw(d.extraSupDia);
-            diaCount[d.extraSupDia] = (diaCount[d.extraSupDia]||0) + d.extraSupQty*2*cnt;
-            diaWt[d.extraSupDia] = (diaWt[d.extraSupDia]||0) + supWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra sup</td><td>${d.extraSupDia}</td><td>${d.extraSupQty*2}</td><td>${formatCutLength(supCut)}</td><td>${formatTotalLength(supTot)}</td><td>${calcBars12m(supTot)}</td><td>${r2(supWt)}</td></tr>`;
-            totalWt += supWt;
-            let midCut = d.extraMidLen-d.cov;
-            let midTot = d.extraMidQty*midCut*cnt;
-            let midWt = midTot/1000*uw(d.extraMidDia);
-            diaCount[d.extraMidDia] = (diaCount[d.extraMidDia]||0) + d.extraMidQty*cnt;
-            diaWt[d.extraMidDia] = (diaWt[d.extraMidDia]||0) + midWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Extra mid</td><td>${d.extraMidDia}</td><td>${d.extraMidQty}</td><td>${formatCutLength(midCut)}</td><td>${formatTotalLength(midTot)}</td><td>${calcBars12m(midTot)}</td><td>${r2(midWt)}</td></tr>`;
-            totalWt += midWt;
-            let aa = d.bw-2*d.cov, bb = d.bd-2*d.cov;
-            let peri = 2*(aa+bb), hook = 2*12*d.stirDia, bend = 3*2*d.stirDia+2*3*d.stirDia;
-            let stirCut = peri+hook-bend;
-            let zoneA = d.span/4, zoneB = d.span/2;
-            let cntA = Math.floor(zoneA/d.spA)+1;
-            let cntB = Math.floor(zoneB/d.spB)-1; if (cntB<0) cntB=0;
-            let stirNos = cntA*2+cntB;
-            let stirTot = stirNos*stirCut*cnt;
-            let stirWt = stirTot/1000*uw(d.stirDia);
-            diaCount[d.stirDia] = (diaCount[d.stirDia]||0) + stirNos*cnt;
-            diaWt[d.stirDia] = (diaWt[d.stirDia]||0) + stirWt;
-            rows += `<tr><td>${b}</td><td>${cnt}</td><td>Stirrups</td><td>${d.stirDia}</td><td>${stirNos}</td><td>${formatCutLength(stirCut)}</td><td>${formatTotalLength(stirTot)}</td><td>${calcBars12m(stirTot)}</td><td>${r2(stirWt)}</td></tr>`;
-            totalWt += stirWt;
-        });
-        beamWt = totalWt;
-        document.getElementById('beamBody').innerHTML = rows;
-        document.getElementById('beamSummary').innerHTML = `<span>🧾 Total beam steel: ${r2(beamWt)} kg</span>`;
-        updateDiaSummary('beam', diaCount);
-        updateBeamChart(diaCount);
-        captureBeam(); updateGlobal();
-        updateSteelByDia('beam', diaWt);
-    }
-
-    function calculateSlab() {
-        saveCurrentSlab();
-        let totalWt=0, rows='', diaCount={}, diaWt={};
-        slabs.forEach(s => {
-            let d = slabDesigns[s]; if (!d) return;
-            let cnt = d.count||1;
-            let mainNos = Math.floor((d.L-d.beam)/d.mainSp)+1;
-            let mainCut = d.L-2*d.cov;
-            let mainTot = mainNos*mainCut*cnt;
-            let mainWt = mainTot/1000*uw(d.mainDia);
-            diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
-            diaWt[d.mainDia] = (diaWt[d.mainDia]||0) + mainWt;
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Main X</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(mainTot)}</td><td>${calcBars12m(mainTot)}</td><td>${r2(mainWt)}</td></tr>`;
-            totalWt += mainWt;
-            let distTot = mainNos*mainCut*cnt;
-            let distWt = distTot/1000*uw(d.mainDia);
-            diaCount[d.mainDia] = (diaCount[d.mainDia]||0) + mainNos*cnt;
-            diaWt[d.mainDia] = (diaWt[d.mainDia]||0) + distWt;
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Dist Y</td><td>${d.mainDia}</td><td>${mainNos}</td><td>${formatCutLength(mainCut)}</td><td>${formatTotalLength(distTot)}</td><td>${calcBars12m(distTot)}</td><td>${r2(distWt)}</td></tr>`;
-            totalWt += distWt;
-            let extraPerSide = Math.floor((d.L-d.beam)/d.extraSp)+1;
-            let extraCut = d.extraLen-d.cov;
-            let extraTot = extraPerSide*4*extraCut*cnt;
-            let extraWt = extraTot/1000*uw(d.extraDia);
-            diaCount[d.extraDia] = (diaCount[d.extraDia]||0) + extraPerSide*4*cnt;
-            diaWt[d.extraDia] = (diaWt[d.extraDia]||0) + extraWt;
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Extra</td><td>${d.extraDia}</td><td>${extraPerSide*4}</td><td>${formatCutLength(extraCut)}</td><td>${formatTotalLength(extraTot)}</td><td>${calcBars12m(extraTot)}</td><td>${r2(extraWt)}</td></tr>`;
-            totalWt += extraWt;
-            let topPerSide = Math.floor((d.extraLen-d.beam)/d.extraSp)+1; if (topPerSide<0) topPerSide=0;
-            let topCut = d.L-2*d.cov;
-            let topTot = topPerSide*4*topCut*cnt;
-            let topWt = topTot/1000*uw(d.topDia);
-            diaCount[d.topDia] = (diaCount[d.topDia]||0) + topPerSide*4*cnt;
-            diaWt[d.topDia] = (diaWt[d.topDia]||0) + topWt;
-            rows += `<tr><td>${s}</td><td>${cnt}</td><td>Top dist</td><td>${d.topDia}</td><td>${topPerSide*4}</td><td>${formatCutLength(topCut)}</td><td>${formatTotalLength(topTot)}</td><td>${calcBars12m(topTot)}</td><td>${r2(topWt)}</td></tr>`;
-            totalWt += topWt;
-        });
-        slabWt = totalWt;
-        document.getElementById('slabBody').innerHTML = rows;
-        document.getElementById('slabSummary').innerHTML = `<span>🧾 Total slab steel: ${r2(slabWt)} kg</span>`;
-        updateDiaSummary('slab', diaCount);
-        updateSlabChart(diaCount);
-        captureSlab(); updateGlobal();
-        updateSteelByDia('slab', diaWt);
-    }
-
-    function updateSteelByDia(component, diaWt) {
-        for (let dia in diaWt) {
-            steelByDia[dia] = (steelByDia[dia]||0) + diaWt[dia];
-        }
-    }
-
-    function updateDiaSummary(type, diaCount) {
-        let html = '<strong>📊 Bar Count by Diameter:</strong> ';
-        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
-        diams.forEach(d => {
-            html += `<span class="dia-item">Ø${d}mm: <strong>${diaCount[d]} bars</strong></span>`;
-        });
-        document.getElementById(type+'DiaSummary').innerHTML = html;
-    }
-
-    // Chart functions
-    function updateFootingChart(diaCount) {
-        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
-        let qty = diams.map(d=>diaCount[d]);
-        if (footingChart) footingChart.destroy();
-        footingChart = new Chart(document.getElementById('footingChart'), {
-            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
-            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
-        });
-    }
-
-    function updateColumnChart(diaCount) {
-        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
-        let qty = diams.map(d=>diaCount[d]);
-        if (columnChart) columnChart.destroy();
-        columnChart = new Chart(document.getElementById('columnChart'), {
-            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
-            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
-        });
-    }
-
-    function updateBeamChart(diaCount) {
-        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
-        let qty = diams.map(d=>diaCount[d]);
-        if (beamChart) beamChart.destroy();
-        beamChart = new Chart(document.getElementById('beamChart'), {
-            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
-            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
-        });
-    }
-
-    function updateSlabChart(diaCount) {
-        let diams = Object.keys(diaCount).sort((a,b)=>a-b);
-        let qty = diams.map(d=>diaCount[d]);
-        if (slabChart) slabChart.destroy();
-        slabChart = new Chart(document.getElementById('slabChart'), {
-            type:'bar', data:{ labels:diams.map(d=>d+'mm'), datasets:[
-                { label:'Number of Bars', data:qty, backgroundColor:'rgba(201,169,89,0.7)', borderColor:'#c9a959', yAxisID:'y' }
-            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'}, title:{display:true,text:'Bar Distribution by Diameter'} }, scales:{ y:{ beginAtZero:true, title:{display:true,text:'Number of Bars'} } } }
-        });
-    }
-
-    function captureFooting() { footingHTML = document.getElementById('footingResult').innerHTML; }
-    function captureColumn() { columnHTML = document.querySelector('#column-section .results-area').innerHTML; }
-    function captureBeam() { beamHTML = document.querySelector('#beam-section .results-area').innerHTML; }
-    function captureSlab() { slabHTML = document.querySelector('#slab-section .results-area').innerHTML; }
-
-    function updateGlobal() {
-        let t = footingWt+columnWt+beamWt+slabWt;
-        document.getElementById('globalStats').innerHTML = `
-            <div class="stat-block"><span class="stat-label">Footing</span><div class="stat-value">${r2(footingWt)} kg</div></div>
-            <div class="stat-block"><span class="stat-label">Column</span><div class="stat-value">${r2(columnWt)} kg</div></div>
-            <div class="stat-block"><span class="stat-label">Beam</span><div class="stat-value">${r2(beamWt)} kg</div></div>
-            <div class="stat-block"><span class="stat-label">Slab</span><div class="stat-value">${r2(slabWt)} kg</div></div>
-            <div class="stat-block" style="background:#d0e2ff;"><span class="stat-label">TOTAL</span><div class="stat-value">${r2(t)} kg</div></div>
-        `;
-        document.getElementById('globalBreakdown').innerHTML = `<strong>F:</strong>${r2(footingWt)} · <strong>C:</strong>${r2(columnWt)} · <strong>B:</strong>${r2(beamWt)} · <strong>S:</strong>${r2(slabWt)}`;
-    }
-
-    function renderTags() {
-        document.getElementById('footing-tags').innerHTML = footings.map(f => `<div class="element-tag ${f===currentFooting?'selected':''}" data-footing="${f}"><span>${f}</span><button class="remove-tag" data-type="footing" data-value="${f}">✕</button></div>`).join('');
-        document.getElementById('column-tags').innerHTML = columns.map(c => `<div class="element-tag ${c===currentColumn?'selected':''}" data-column="${c}"><span>${c}</span><button class="remove-tag" data-type="column" data-value="${c}">✕</button></div>`).join('');
-        document.getElementById('beam-tags').innerHTML = beams.map(b => `<div class="element-tag ${b===currentBeam?'selected':''}" data-beam="${b}"><span>${b}</span><button class="remove-tag" data-type="beam" data-value="${b}">✕</button></div>`).join('');
-        document.getElementById('slab-tags').innerHTML = slabs.map(s => `<div class="element-tag ${s===currentSlab?'selected':''}" data-slab="${s}"><span>${s}</span><button class="remove-tag" data-type="slab" data-value="${s}">✕</button></div>`).join('');
-    }
-
-    // BOQ Calculation
-    function calculateBOQ() {
-        // Calculate total steel weight by diameter
-        let steelRows = '';
-        let totalSteelWt = 0, totalSteelCost = 0;
-        let rates = {
-            8: parseFloat(document.getElementById('rate8').value)||0,
-            10: parseFloat(document.getElementById('rate10').value)||0,
-            12: parseFloat(document.getElementById('rate12').value)||0,
-            16: parseFloat(document.getElementById('rate16').value)||0,
-            20: parseFloat(document.getElementById('rate20').value)||0,
-            25: parseFloat(document.getElementById('rate25').value)||0,
-            32: parseFloat(document.getElementById('rate32').value)||0
         };
-        
-        let diams = Object.keys(steelByDia).sort((a,b)=>a-b);
-        diams.forEach(d => {
-            let wt = steelByDia[d];
-            let rate = rates[d] || 60;
-            let cost = wt * rate;
-            steelRows += `<tr><td>${d}mm</td><td>${r2(wt)} kg</td><td>₹${rate}/kg</td><td>₹${r2(cost)}</td></tr>`;
-            totalSteelWt += wt;
-            totalSteelCost += cost;
-        });
-        
-        document.getElementById('steelBOQBody').innerHTML = steelRows || '<tr><td colspan="4">No steel data</td></tr>';
-        document.getElementById('totalSteelWt').textContent = r2(totalSteelWt) + ' kg';
-        document.getElementById('totalSteelCost').textContent = '₹' + r2(totalSteelCost);
+        reader.readAsText(file);
+    };
+    input.click();
+}
 
-        // Calculate concrete volumes
-        let concreteRows = '';
-        let totalConcreteVol = 0, totalCementBags = 0, totalSand = 0, totalAggregate = 0;
-        let cementRate = parseFloat(document.getElementById('cementRate').value)||400;
-        let sandRate = parseFloat(document.getElementById('sandRate').value)||1200;
-        let aggrRate = parseFloat(document.getElementById('aggrRate').value)||1500;
+function setupAutoSave() {
+    const container = document.getElementById('cases-container');
+    container.addEventListener('input', autoSave);
+    container.addEventListener('change', autoSave);
+}
 
-        // Footing concrete
-        footings.forEach(f => {
-            let d = footingDesigns[f]; if (!d) return;
-            let cnt = d.count||1;
-            let vol = (d.L/1000) * (d.W/1000) * (d.D/1000) * cnt;
-            totalConcreteVol += vol;
-            concreteRows += `<tr><td>Footing ${f} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
-        });
+/* =========================================================
+   MULTI-CASE MANAGEMENT
+   ========================================================= */
+let caseCounter = 0;
 
-        // Column concrete
-        columns.forEach(c => {
-            let d = columnDesigns[c]; if (!d) return;
-            let cnt = d.count||1;
-            let vol = (d.colX/1000) * (d.colY/1000) * (d.H/1000) * cnt;
-            totalConcreteVol += vol;
-            concreteRows += `<tr><td>Column ${c} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
-        });
+function caseTemplate(n) {
+    return `
+    <div class="case-block" id="case-${n}">
+        <div class="case-header">
+            <h2>Base Plate Design <span class="case-num">– Case ${n}</span></h2>
+            <button class="btn btn-danger-outline btn-sm" onclick="removeCase(${n})">✖ Remove</button>
+        </div>
 
-        // Beam concrete
-        beams.forEach(b => {
-            let d = beamDesigns[b]; if (!d) return;
-            let cnt = d.count||1;
-            let vol = (d.bw/1000) * (d.bd/1000) * (d.span/1000) * cnt;
-            totalConcreteVol += vol;
-            concreteRows += `<tr><td>Beam ${b} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
-        });
+        <div class="case-body">
+            <div class="grid-inputs">
+                <div class="input-section">
+                    <h3>STAAD Pro Reactions</h3>
+                    <div class="input-group"><label>Axial Load, Pu (Y-axis) [kN]</label><input type="number" id="Pu_${n}" value="129.813" step="0.001"></div>
+                    <div class="input-group"><label>Major Moment, Mx (about X) [kNm]</label><input type="number" id="Mx_${n}" value="33.970" step="0.001"></div>
+                    <div class="input-group"><label>Minor Moment, Mz (about Z) [kNm]</label><input type="number" id="Mz_${n}" value="-0.042" step="0.001"></div>
+                    <div class="input-group"><label>Shear Force, Vz (Z-axis) [kN]</label><input type="number" id="Vz_${n}" value="254.751" step="0.001"></div>
+                    <div class="input-group"><label>Shear Force, Vx (X-axis) [kN]</label><input type="number" id="Vx_${n}" value="1.792" step="0.001"></div>
+                </div>
 
-        // Slab concrete
-        slabs.forEach(s => {
-            let d = slabDesigns[s]; if (!d) return;
-            let cnt = d.count||1;
-            let depth = 0.15; // assuming 150mm slab thickness
-            let vol = (d.L/1000) * (d.W/1000) * depth * cnt;
-            totalConcreteVol += vol;
-            concreteRows += `<tr><td>Slab ${s} (×${cnt})</td><td>${r2(vol)}</td><td>${Math.ceil(vol*8)}</td><td>${r2(vol*0.42)}</td><td>${r2(vol*0.84)}</td></tr>`;
-        });
+                <div class="input-section">
+                    <h3>Plate & Material Data</h3>
+                    <div class="input-group"><label>SHS Size (D) [mm]</label><input type="number" id="D_${n}" value="175"></div>
+                    <div class="input-group"><label>SHS Wall Thickness, t [mm]</label><input type="number" id="t_${n}" value="8"></div>
+                    <div class="input-group"><label>Base Plate Length, L [mm]</label><input type="number" id="L_${n}" value="250"></div>
+                    <div class="input-group"><label>Base Plate Width, B [mm]</label><input type="number" id="B_${n}" value="250"></div>
+                    <div class="input-group"><label>Concrete Grade (fck) [MPa]</label><input type="number" id="fck_${n}" value="25"></div>
+                    <div class="input-group"><label>Steel Yield (fy) [MPa]</label><input type="number" id="fy_${n}" value="250"></div>
+                </div>
 
-        totalCementBags = Math.ceil(totalConcreteVol * 8);
-        totalSand = totalConcreteVol * 0.42;
-        totalAggregate = totalConcreteVol * 0.84;
+                <div class="input-section">
+                    <h3>Anchor & Shear Key Data</h3>
+                    <div class="input-group"><label>Number of Bolts (2, 4, 6, 8)</label><input type="number" id="numBolts_${n}" value="6"></div>
+                    <div class="input-group">
+                        <label>Bolt Grade</label>
+                        <select id="boltGrade_${n}">
+                            <option value="400" selected>Class 4.6 (fub = 400 MPa)</option>
+                            <option value="800">Class 8.8 (fub = 800 MPa)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Proposed Bolt Size</label>
+                        <select id="boltSize_${n}">
+                            <option value="16" data-area="157">M16 (Area = 157 mm²)</option>
+                            <option value="20" data-area="245">M20 (Area = 245 mm²)</option>
+                            <option value="24" data-area="353" selected>M24 (Area = 353 mm²)</option>
+                            <option value="30" data-area="561">M30 (Area = 561 mm²)</option>
+                            <option value="36" data-area="817">M36 (Area = 817 mm²)</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Bolt Edge Distance [mm]</label><input type="number" id="edgeDist_${n}" value="35"></div>
+                    <hr>
+                    <div class="input-group"><label>Shear Key Width, bk [mm]</label><input type="number" id="bk_${n}" value="100"></div>
+                    <div class="input-group"><label>Shear Key Depth, hk [mm]</label><input type="number" id="hk_${n}" value="25"></div>
+                    <div class="input-group"><label>Shear Key Thickness, tk [mm]</label><input type="number" id="tk_${n}" value="30"></div>
+                </div>
+            </div>
 
-        document.getElementById('concreteBOQBody').innerHTML = concreteRows || '<tr><td colspan="5">No concrete data</td></tr>';
-        document.getElementById('totalConcreteVol').textContent = r2(totalConcreteVol) + ' cu.m';
-        document.getElementById('totalCement').textContent = totalCementBags + ' bags';
-        document.getElementById('totalSand').textContent = r2(totalSand) + ' cu.m';
-        document.getElementById('totalAggregate').textContent = r2(totalAggregate) + ' cu.m';
-        document.getElementById('cementCost').textContent = '₹' + r2(totalCementBags * cementRate);
-        document.getElementById('sandCost').textContent = '₹' + r2(totalSand * sandRate);
-        document.getElementById('aggrCost').textContent = '₹' + r2(totalAggregate * aggrRate);
+            <div class="case-actions-bottom">
+                <button class="btn btn-primary" onclick="calculateDesign(${n})">Generate Design & Drawings</button>
+            </div>
+        </div>
 
-        let grandTotal = totalSteelCost + (totalCementBags * cementRate) + (totalSand * sandRate) + (totalAggregate * aggrRate);
-        document.getElementById('grandTotal').textContent = '₹' + r2(grandTotal);
-        document.getElementById('boqResults').style.display = 'block';
+        <div class="results-section" id="results_${n}">
+            <div id="text-results_${n}"></div>
+
+            <h2 style="margin-top: 30px;">Detailing: Plan & Section</h2>
+            <div class="drawing-container">
+                <div class="drawing-box">
+                    <h3>Plan View</h3>
+                    <div id="plan-svg_${n}"></div>
+                </div>
+                <div class="drawing-box">
+                    <h3>Section A-A</h3>
+                    <div id="section-svg_${n}"></div>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function addCase() {
+    caseCounter++;
+    const container = document.getElementById('cases-container');
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = caseTemplate(caseCounter).trim();
+    container.appendChild(wrapper.firstElementChild);
+    renumberCases();
+    autoSave();
+    return caseCounter;
+}
+
+function removeCase(n) {
+    const blocks = document.querySelectorAll('.case-block');
+    if (blocks.length <= 1) {
+        alert('At least one base plate design case is required.');
+        return;
+    }
+    const el = document.getElementById('case-' + n);
+    if (el) el.remove();
+    renumberCases();
+    autoSave();
+}
+
+function renumberCases() {
+    document.querySelectorAll('.case-block').forEach((el, i) => {
+        const numEl = el.querySelector('.case-num');
+        if (numEl) numEl.textContent = '– Case ' + (i + 1);
+    });
+}
+
+/* =========================================================
+   DESIGN CALCULATION
+   ========================================================= */
+function calculateDesign(n) {
+    const $ = (id) => document.getElementById(id + '_' + n);
+
+    const gamma_m0 = 1.10;
+    const gamma_mb = 1.25;
+    const gamma_mw = 1.25;
+    const mu = 0.45;
+    const tau_bd = 1.4;
+
+    const Pu_kN = parseFloat($('Pu').value);
+    const Mx_kNm = parseFloat($('Mx').value);
+    const Mz_kNm = parseFloat($('Mz').value);
+    const Vz_kN = parseFloat($('Vz').value);
+    const Vx_kN = parseFloat($('Vx').value);
+
+    const D = parseFloat($('D').value);
+    const t_col = parseFloat($('t').value);
+    const L = parseFloat($('L').value);
+    const B = parseFloat($('B').value);
+    const fck = parseFloat($('fck').value);
+    const fy = parseFloat($('fy').value);
+
+    const numBolts = parseInt($('numBolts').value);
+    const boltSizeEl = $('boltSize');
+    const boltD = parseFloat(boltSizeEl.value);
+    const Anb = parseFloat(boltSizeEl.options[boltSizeEl.selectedIndex].getAttribute('data-area'));
+    const boltName = boltSizeEl.options[boltSizeEl.selectedIndex].text.split(' ')[0];
+
+    const boltGradeEl = $('boltGrade');
+    const fub = parseFloat(boltGradeEl.value);
+    const boltGradeName = boltGradeEl.options[boltGradeEl.selectedIndex].text;
+
+    const edgeDist = parseFloat($('edgeDist').value);
+    const bk = parseFloat($('bk').value);
+    const hk = parseFloat($('hk').value);
+    const tk = parseFloat($('tk').value);
+
+    const Pu = Pu_kN * 1000;
+    const Mx = Mx_kNm * 1e6;
+    const Mz = Mz_kNm * 1e6;
+    const Vz = Vz_kN * 1000;
+    const Vx = Vx_kN * 1000;
+
+    const A = L * B;
+    const Zx = (B * Math.pow(L, 2)) / 6;
+    const Zz = (L * Math.pow(B, 2)) / 6;
+
+    const p_axial = Pu / A;
+    const p_bend_x = Mx / Zx;
+    const p_bend_z = Mz / Zz;
+
+    const p_max = p_axial + Math.abs(p_bend_x) + Math.abs(p_bend_z);
+    const p_min = p_axial - Math.abs(p_bend_x) - Math.abs(p_bend_z);
+    const bearing_limit = 0.6 * fck;
+    const bearing_pass = p_max <= bearing_limit;
+
+    const a = (L - D) / 2;
+    const b = (B - D) / 2;
+    let t_req_is = 0;
+    if (p_max > 0) {
+        t_req_is = Math.sqrt(2.5 * p_max * (Math.pow(a, 2) - 0.3 * Math.pow(b, 2)) * (gamma_m0 / fy));
+    }
+    let t_provided = Math.ceil(Math.max(t_req_is, t_col));
+
+    const uplift = p_min < 0;
+    let uplift_force = 0;
+    if (uplift) uplift_force = 0.5 * Math.abs(p_min) * A / 1000;
+    const Tu_bolt = uplift ? (uplift_force * 1000) / numBolts : 0;
+
+    const V_res = Math.sqrt(Math.pow(Vx, 2) + Math.pow(Vz, 2));
+    const Vu_bolt = V_res / numBolts;
+
+    const T_nd = (0.9 * fub * Anb) / gamma_mb;
+    const V_nd = (fub * Anb) / (Math.sqrt(3) * gamma_mb);
+
+    const tension_pass = Tu_bolt <= T_nd;
+    const shear_pass = Vu_bolt <= V_nd;
+    let interaction_pass = true;
+    let interaction_val = 0;
+    if (Tu_bolt > 0 && Vu_bolt > 0) {
+        interaction_val = Math.pow(Tu_bolt / T_nd, 2) + Math.pow(Vu_bolt / V_nd, 2);
+        interaction_pass = interaction_val <= 1.0;
     }
 
-    // Event Listeners
-    document.getElementById('unitSelect').addEventListener('change', function(e) {
-        currentUnit = e.target.value;
-        updateUnitLabelsAndHeaders();
-        if (currentFooting) loadFooting(currentFooting);
-        if (currentColumn) loadColumn(currentColumn);
-        if (currentBeam) loadBeam(currentBeam);
-        if (currentSlab) loadSlab(currentSlab);
-        steelByDia = {};
-        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
-    });
+    const minPitch = 2.5 * boltD;
+    const minEdge = 1.5 * (boltD + 2);
 
-    document.getElementById('saveFooting').addEventListener('click', ()=>{ saveCurrentFooting(); alert('Footing saved'); });
-    document.getElementById('saveColumn').addEventListener('click', ()=>{ saveCurrentColumn(); alert('Column saved'); });
-    document.getElementById('saveBeam').addEventListener('click', ()=>{ saveCurrentBeam(); alert('Beam saved'); });
-    document.getElementById('saveSlab').addEventListener('click', ()=>{ saveCurrentSlab(); alert('Slab saved'); });
+    const pitchX = L - 2 * edgeDist;
+    const pitchY = B - 2 * edgeDist;
+    const pitchX_pass = pitchX >= minPitch;
+    const pitchY_pass = pitchY >= minPitch;
+    const edge_pass = edgeDist >= minEdge;
 
-    document.getElementById('calcFooting').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
-    document.getElementById('calcColumn').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
-    document.getElementById('calcBeam').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
-    document.getElementById('calcSlab').addEventListener('click', ()=>{ steelByDia = {}; calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab(); });
+    let midPitch_pass = true;
+    let midPitchVal = 0;
+    if (numBolts >= 6) {
+        midPitchVal = pitchX / 2;
+        midPitch_pass = midPitchVal >= minPitch;
+    }
 
-    document.getElementById('calcBOQ').addEventListener('click', calculateBOQ);
+    let L_bond = 0;
+    if (Tu_bolt > 0) {
+        L_bond = Tu_bolt / (Math.PI * boltD * tau_bd);
+    }
+    const L_min = Math.max(300, 20 * boltD);
+    const L_provided = Math.ceil(Math.max(L_bond, L_min));
+    const governing_reason = L_bond > L_min ? "Bond Stress Demand" : "Minimum 20d Rule";
 
-    // BOQ Tab
-    document.getElementById('boqTabBtn').addEventListener('click', function() {
-        document.querySelectorAll('.component-section').forEach(s => s.classList.remove('active'));
-        document.getElementById('boq-section').classList.add('active');
-        document.querySelectorAll('#mainTabs .comp-btn').forEach(b => b.classList.remove('active'));
-        steelByDia = {};
-        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
-    });
+    const V_friction = (mu * Pu) / 1000;
+    const V_res_kN = V_res / 1000;
+    const raw_Vkey = V_res_kN - V_friction;
+    const V_key_demand = Math.max(0, raw_Vkey);
 
-    // Main tabs
-    document.querySelectorAll('#mainTabs .comp-btn').forEach(btn => btn.addEventListener('click', function() {
-        document.getElementById('boq-section').classList.remove('active');
-        document.querySelectorAll('#mainTabs .comp-btn').forEach(b=>b.classList.remove('active'));
-        this.classList.add('active');
-        document.querySelectorAll('.component-section').forEach(s=>s.classList.remove('active'));
-        document.getElementById(this.dataset.comp+'-section').classList.add('active');
-    }));
+    const key_required = V_key_demand > 0;
+    const sigma_b = key_required ? (V_key_demand * 1000) / (bk * hk) : 0;
+    const M_key = key_required ? sigma_b * bk * Math.pow(hk, 2) / 2 : 0;
+    const Z_key = (bk * Math.pow(tk, 2)) / 6;
+    const f_b_key = M_key / Z_key;
+    const tk_req_exact = key_required ? Math.sqrt((6 * M_key) / (bk * (fy/gamma_m0))) : 0;
+    const key_bending_pass = tk >= tk_req_exact;
 
-    // Add element functions
-    document.getElementById('add-footing').addEventListener('click', ()=>{
-        let inp = document.getElementById('new-footing-name');
-        if (!inp.value.trim()) return;
-        let name = inp.value.trim();
-        footings.push(name);
-        footingDesigns[name] = { ...footingDesigns['F1'], count:1 };
-        inp.value = '';
-        renderTags();
-        currentFooting = name;
-        loadFooting(name);
-    });
-    document.getElementById('add-column').addEventListener('click', ()=>{
-        let inp = document.getElementById('new-column-name');
-        if (!inp.value.trim()) return;
-        let name = inp.value.trim();
-        columns.push(name);
-        columnDesigns[name] = { ...columnDesigns['C1'], count:1 };
-        inp.value = '';
-        renderTags();
-        currentColumn = name;
-        loadColumn(name);
-    });
-    document.getElementById('add-beam').addEventListener('click', ()=>{
-        let inp = document.getElementById('new-beam-name');
-        if (!inp.value.trim()) return;
-        let name = inp.value.trim();
-        beams.push(name);
-        beamDesigns[name] = { ...beamDesigns['B101'], count:1 };
-        inp.value = '';
-        renderTags();
-        currentBeam = name;
-        loadBeam(name);
-    });
-    document.getElementById('add-slab').addEventListener('click', ()=>{
-        let inp = document.getElementById('new-slab-name');
-        if (!inp.value.trim()) return;
-        let name = inp.value.trim();
-        slabs.push(name);
-        slabDesigns[name] = { ...slabDesigns['S1'], count:1 };
-        inp.value = '';
-        renderTags();
-        currentSlab = name;
-        loadSlab(name);
-    });
+    const weld_size = 8;
+    const te = 0.7 * weld_size;
+    const perimeter = 4 * (D - t_col);
+    const weld_area = te * perimeter;
+    const shear_stress_weld = V_res / weld_area;
+    const axial_stress_weld = Pu / weld_area;
+    const resultant_weld_stress = Math.sqrt(Math.pow(axial_stress_weld, 2) + 3 * Math.pow(shear_stress_weld, 2));
+    const weld_design_strength = (410 / (Math.sqrt(3) * gamma_mw));
+    const weld_pass = resultant_weld_stress <= weld_design_strength;
 
-    // Tag click and remove
-    document.addEventListener('click', e => {
-        if (e.target.closest('[data-footing]')) {
-            let n = e.target.closest('[data-footing]').dataset.footing;
-            currentFooting = n; loadFooting(n); renderTags();
+    let inputHTML = `
+    <div class="step print-header" style="background: #fff; border: 1px solid #ccc;">
+        <h3>1. Design Input Parameters</h3>
+        <table class="input-table">
+            <tr><th>Loads (STAAD Pro)</th><td>Pu = ${Pu_kN} kN, Mx = ${Mx_kNm} kNm, Mz = ${Mz_kNm} kNm<br>Vz = ${Vz_kN} kN, Vx = ${Vx_kN} kN</td></tr>
+            <tr><th>Column Section</th><td>SHS ${D} × ${D} × ${t_col} mm</td></tr>
+            <tr><th>Base Plate Size</th><td>${L} × ${B} mm</td></tr>
+            <tr><th>Materials</th><td>Concrete: M${fck} (fck = ${fck} MPa), Steel Plate: fy = ${fy} MPa</td></tr>
+            <tr><th>Anchor Bolts</th><td>${numBolts} Nos - ${boltName} (${boltGradeName})</td></tr>
+            <tr><th>Shear Key Dimensions</th><td>Width = ${bk} mm, Depth = ${hk} mm, Thickness = ${tk} mm</td></tr>
+        </table>
+    </div>`;
+
+    let html = inputHTML + `<h3 style="margin-top: 24px; margin-bottom: 16px;">2. Step-by-Step Calculations</h3>
+
+    <div class="step">
+        <h3>Step 1: Bearing Pressure Check (IS 800 Cl. 7.4.1)</h3>
+        <div class="formula-block">
+<span class="calc-line">Area of Plate (A) = L × B = ${L} × ${B} = ${A.toFixed(0)} mm²</span>
+<span class="calc-line">Section Modulus (Zx) = B × L² / 6 = ${B} × ${L}² / 6 = ${Zx.toExponential(3)} mm³</span>
+<span class="calc-line">Section Modulus (Zz) = L × B² / 6 = ${L} × ${B}² / 6 = ${Zz.toExponential(3)} mm³</span>
+        </div>
+        <div class="formula-block">
+<span class="calc-line">Axial Pressure (pa) = Pu / A = ${Pu} / ${A.toFixed(0)} = ${p_axial.toFixed(3)} MPa</span>
+<span class="calc-line">Bending Pressure (pbx) = Mx / Zx = ${Mx.toExponential(3)} / ${Zx.toExponential(3)} = ${p_bend_x.toFixed(3)} MPa</span>
+<span class="calc-line">Bending Pressure (pbz) = Mz / Zz = ${Mz.toExponential(3)} / ${Zz.toExponential(3)} = ${p_bend_z.toFixed(3)} MPa</span>
+        </div>
+        <div class="formula-block">
+<span class="calc-line">Max Pressure (pmax) = pa + pbx + pbz = ${p_axial.toFixed(3)} + ${Math.abs(p_bend_x).toFixed(3)} + ${Math.abs(p_bend_z).toFixed(3)} = <strong>${p_max.toFixed(3)} MPa</strong></span>
+<span class="calc-line">Min Pressure (pmin) = pa - pbx - pbz = ${p_axial.toFixed(3)} - ${Math.abs(p_bend_x).toFixed(3)} - ${Math.abs(p_bend_z).toFixed(3)} = <strong>${p_min.toFixed(3)} MPa</strong></span>
+<span class="calc-line">Permissible Limit = 0.6 × fck = 0.6 × ${fck} = <strong>${bearing_limit.toFixed(2)} MPa</strong></span>
+        </div>
+        <p>Status: <span class="${bearing_pass ? 'status-pass' : 'status-fail'}">${bearing_pass ? 'PASS - Plate size is adequate' : 'FAIL - Increase plate size'}</span></p>
+    </div>
+
+    <div class="step">
+        <h3>Step 2: Base Plate Thickness (IS 800 Cl. 7.4.3.1)</h3>
+        <div class="formula-block">
+<span class="calc-line">Projection (a) = (L - D) / 2 = (${L} - ${D}) / 2 = ${a.toFixed(1)} mm</span>
+<span class="calc-line">Projection (b) = (B - D) / 2 = (${B} - ${D}) / 2 = ${b.toFixed(1)} mm</span>
+<span class="calc-line">Formula: ts = √[2.5w(a² - 0.3b²) × γm0 / fy]</span>
+<span class="calc-line">Substitution: ts = √[2.5 × ${p_max.toFixed(3)} × (${a.toFixed(1)}² - 0.3 × ${b.toFixed(1)}²) × (1.10 / ${fy})]</span>
+<span class="calc-line">Calculated ts = <strong>${t_req_is.toFixed(2)} mm</strong></span>
+<span class="calc-line">Minimum thickness rule: ts ≥ t_flange (${t_col} mm)</span>
+        </div>
+        <p>Result: <strong>Provide Base Plate: ${L} × ${B} × ${t_provided} mm</strong></p>
+    </div>
+
+    <div class="step">
+        <h3>Step 3: Anchor Bolt Design (IS 800 Cl. 10.3)</h3>
+        <div class="formula-block">
+<span class="calc-line">${uplift ? 'Uplift Detected (pmin < 0)' : 'No Uplift'}</span>
+${uplift ? `<span class="calc-line">Total Tension (T_total) = 0.5 × |pmin| × A = 0.5 × ${Math.abs(p_min).toFixed(3)} × ${A.toFixed(0)} = ${uplift_force.toFixed(1)} kN</span>` : ''}
+<span class="calc-line">Tension per bolt (Tu) = T_total / n = ${uplift_force.toFixed(1)} / ${numBolts} = <strong>${(Tu_bolt/1000).toFixed(2)} kN</strong></span>
+<span class="calc-line">Resultant Shear (Vres) = √(Vx² + Vz²) = √(${Vx_kN}² + ${Vz_kN}²) = ${(V_res/1000).toFixed(2)} kN</span>
+<span class="calc-line">Shear per bolt (Vu) = Vres / n = ${(V_res/1000).toFixed(2)} / ${numBolts} = <strong>${(Vu_bolt/1000).toFixed(2)} kN</strong></span>
+        </div>
+        <div class="formula-block">
+<span class="calc-line">Proposed Bolt: ${numBolts} Nos - ${boltName} (${boltGradeName}, fub = ${fub} MPa, Anb = ${Anb} mm²)</span>
+<span class="calc-line">Tension Capacity (Tnd) = 0.9 × fub × Anb / γmb = 0.9 × ${fub} × ${Anb} / 1.25 = <strong>${(T_nd/1000).toFixed(2)} kN</strong></span>
+<span class="calc-line">Shear Capacity (Vnd) = fub × Anb / (√3 × γmb) = ${fub} × ${Anb} / (1.732 × 1.25) = <strong>${(V_nd/1000).toFixed(2)} kN</strong></span>
+        </div>
+        <p>Tension Check: ${(Tu_bolt/1000).toFixed(2)} ≤ ${(T_nd/1000).toFixed(2)} <span class="${tension_pass ? 'status-pass' : 'status-fail'}">(${tension_pass ? 'PASS' : 'FAIL'})</span></p>
+        <p>Shear Check: ${(Vu_bolt/1000).toFixed(2)} ≤ ${(V_nd/1000).toFixed(2)} <span class="${shear_pass ? 'status-pass' : 'status-fail'}">(${shear_pass ? 'PASS' : 'FAIL'})</span></p>
+        ${uplift ? `<p>Interaction Check: (Tu/Tnd)² + (Vu/Vnd)² = (${(Tu_bolt/T_nd).toFixed(3)})² + (${(Vu_bolt/V_nd).toFixed(3)})² = <strong>${interaction_val.toFixed(3)}</strong> <span class="${interaction_pass ? 'status-pass' : 'status-fail'}">(${interaction_pass ? 'PASS' : 'FAIL'})</span></p>` : ''}
+
+        <h4 style="margin-top: 16px; font-size: 0.95rem;">Bolt Spacing & Detailing Checks (IS 800 Cl. 10.2)</h4>
+        <div class="formula-block">
+<span class="calc-line">Minimum Bolt-to-Bolt Distance (Pitch) = 2.5d = 2.5 × ${boltD} = <strong>${minPitch.toFixed(1)} mm</strong></span>
+<span class="calc-line">Provided Pitch along L = L - 2×edge = ${L} - ${2*edgeDist} = ${pitchX.toFixed(1)} mm <span class="${pitchX_pass ? 'status-pass' : 'status-fail'}">(${pitchX_pass ? 'PASS' : 'FAIL'})</span></span>
+<span class="calc-line">Provided Pitch along B = B - 2×edge = ${B} - ${2*edgeDist} = ${pitchY.toFixed(1)} mm <span class="${pitchY_pass ? 'status-pass' : 'status-fail'}">(${pitchY_pass ? 'PASS' : 'FAIL'})</span></span>
+${numBolts >= 6 ? `<span class="calc-line">Mid-Bolt Spacing = ${midPitchVal.toFixed(1)} mm <span class="${midPitch_pass ? 'status-pass' : 'status-fail'}">(${midPitch_pass ? 'PASS' : 'FAIL'})</span></span>` : ''}
+<span class="calc-line" style="margin-top: 5px;">Minimum Edge Distance = 1.5 × (d+2) = 1.5 × (${boltD+2}) = <strong>${minEdge.toFixed(1)} mm</strong></span>
+<span class="calc-line">Provided Edge Distance = ${edgeDist} mm <span class="${edge_pass ? 'status-pass' : 'status-fail'}">(${edge_pass ? 'PASS' : 'FAIL'})</span></span>
+        </div>
+
+        <h4 style="margin-top: 16px; font-size: 0.95rem;">Embedment Length Calculation</h4>
+        <div class="formula-block">
+<span class="calc-line">Design Bond Stress (τbd) for M${fck} = ${tau_bd} MPa (IS 456)</span>
+<span class="calc-line">Calculated Bond Length (L_bond) = Tu / (π × d × τbd) = ${(Tu_bolt).toFixed(0)} / (π × ${boltD} × ${tau_bd}) = ${L_bond.toFixed(1)} mm</span>
+<span class="calc-line">Minimum Empirical Length (L_min) = max(300mm, 20d) = max(300, ${(20*boltD)}) = ${L_min} mm</span>
+<span class="calc-line" style="color: #dc2626; font-weight: 600; margin-top: 10px;">Governing Length (Ld) = max(L_bond, L_min) = max(${L_bond.toFixed(1)}, ${L_min}) = ${L_provided} mm</span>
+        </div>
+        <p class="detail-box"><strong>Result:</strong> The <strong>${governing_reason}</strong> governs. Provide a minimum embedment of <strong>${L_provided} mm</strong> into the concrete pedestal.</p>
+    </div>
+
+    <div class="step">
+        <h3>Step 4: Shear Key Design (IS 800 Cl. 7.4.1)</h3>
+        <div class="formula-block">
+<span class="calc-line">Friction Resistance (Vf) = μ × Pu = 0.45 × ${Pu_kN} = ${V_friction.toFixed(2)} kN</span>
+<span class="calc-line">Design Shear (Vres) = ${V_res_kN.toFixed(2)} kN</span>
+<span class="calc-line">Net Shear on Key (Vkey_raw) = Vres - Vf = ${V_res_kN.toFixed(2)} - ${V_friction.toFixed(2)} = <strong>${raw_Vkey.toFixed(2)} kN</strong></span>
+        </div>
+
+        ${!key_required ? `
+        <p class="status-pass" style="font-size: 1em; margin-bottom: 12px;">✔ Friction alone is sufficient (Negative net shear). Shear Key is NOT required by calculation.</p>
+        ` : ''}
+
+        <div class="formula-block">
+<span class="calc-line">Design Force for Key (Vkey) = max(0, Vkey_raw) = <strong>${V_key_demand.toFixed(2)} kN</strong></span>
+<span class="calc-line">Bearing Area = bk × hk = ${bk} × ${hk} = ${(bk*hk).toFixed(0)} mm²</span>
+<span class="calc-line">Bearing Stress (σb) = Vkey / Area = ${(V_key_demand*1000).toFixed(0)} / ${(bk*hk).toFixed(0)} = <strong>${sigma_b.toFixed(2)} MPa</strong></span>
+        </div>
+        <div class="formula-block">
+<span class="calc-line">Bending Moment (M) = σb × bk × hk² / 2 = ${sigma_b.toFixed(2)} × ${bk} × ${hk}² / 2 = ${M_key.toExponential(3)} Nmm</span>
+<span class="calc-line">Section Modulus (Z) = bk × tk² / 6 = ${bk} × ${tk}² / 6 = ${Z_key.toFixed(0)} mm³</span>
+<span class="calc-line">Bending Stress (fb) = M / Z = ${M_key.toExponential(3)} / ${Z_key.toFixed(0)} = <strong>${f_b_key.toFixed(2)} MPa</strong></span>
+<span class="calc-line">Permissible Bending = fy / γm0 = ${fy} / 1.10 = ${(fy/gamma_m0).toFixed(2)} MPa</span>
+        </div>
+        <p>Status: <span class="${key_bending_pass ? 'status-pass' : 'status-fail'}">${key_bending_pass ? 'PASS' : 'FAIL - Increase tk to ' + Math.ceil(tk_req_exact) + ' mm'}</span></p>
+    </div>
+
+    <div class="step">
+        <h3>Step 5: Weld Design (IS 800 Cl. 10.5.7)</h3>
+        <div class="formula-block">
+<span class="calc-line">Assume 8mm Fillet Weld. Effective Throat (te) = 0.7 × 8 = ${te.toFixed(1)} mm</span>
+<span class="calc-line">Perimeter (P) = 4 × (D - t) = 4 × (${D} - ${t_col}) = ${perimeter.toFixed(0)} mm</span>
+<span class="calc-line">Weld Area (Aw) = te × P = ${te.toFixed(1)} × ${perimeter.toFixed(0)} = ${weld_area.toFixed(0)} mm²</span>
+<span class="calc-line">Axial Stress (σ) = Pu / Aw = ${Pu} / ${weld_area.toFixed(0)} = ${axial_stress_weld.toFixed(2)} MPa</span>
+<span class="calc-line">Shear Stress (τ) = Vres / Aw = ${V_res.toFixed(0)} / ${weld_area.toFixed(0)} = ${shear_stress_weld.toFixed(2)} MPa</span>
+<span class="calc-line">Resultant Stress = √(σ² + 3τ²) = √(${axial_stress_weld.toFixed(2)}² + 3 × ${shear_stress_weld.toFixed(2)}²) = <strong>${resultant_weld_stress.toFixed(2)} MPa</strong></span>
+<span class="calc-line">Weld Design Strength = 410 / (√3 × 1.25) = ${weld_design_strength.toFixed(2)} MPa</span>
+        </div>
+        <p>Status: <span class="${weld_pass ? 'status-pass' : 'status-fail'}">${weld_pass ? 'PASS' : 'FAIL - Increase weld size'}</span></p>
+    </div>
+    `;
+    $('text-results').innerHTML = html;
+
+    /* ===== SVG DRAWINGS ===== */
+    const maxDim = Math.max(L, B, bk, D) + 80;
+    const viewBoxSize = maxDim;
+    const s = 300 / maxDim;
+
+    function getBoltPositions(w, h, edge) {
+        let pos = [];
+        let x1 = edge, x2 = w - edge;
+        let y1 = edge, y2 = h - edge;
+        let cx = w / 2, cy = h / 2;
+
+        if (numBolts === 2) {
+            pos.push({x: x1, y: cy}, {x: x2, y: cy});
+        } else if (numBolts === 4) {
+            pos.push({x: x1, y: y1}, {x: x2, y: y1}, {x: x1, y: y2}, {x: x2, y: y2});
+        } else if (numBolts === 6) {
+            pos.push({x: x1, y: y1}, {x: x2, y: y1}, {x: x1, y: y2}, {x: x2, y: y2});
+            pos.push({x: cx, y: y1}, {x: cx, y: y2});
+        } else if (numBolts === 8) {
+            pos.push({x: x1, y: y1}, {x: x2, y: y1}, {x: x1, y: y2}, {x: x2, y: y2});
+            pos.push({x: cx, y: y1}, {x: cx, y: y2});
+            pos.push({x: x1, y: cy}, {x: x2, y: cy});
+        } else {
+            pos.push({x: x1, y: y1}, {x: x2, y: y1}, {x: x1, y: y2}, {x: x2, y: y2});
         }
-        if (e.target.closest('[data-column]')) {
-            let n = e.target.closest('[data-column]').dataset.column;
-            currentColumn = n; loadColumn(n); renderTags();
-        }
-        if (e.target.closest('[data-beam]')) {
-            let n = e.target.closest('[data-beam]').dataset.beam;
-            currentBeam = n; loadBeam(n); renderTags();
-        }
-        if (e.target.closest('[data-slab]')) {
-            let n = e.target.closest('[data-slab]').dataset.slab;
-            currentSlab = n; loadSlab(n); renderTags();
-        }
-        if (e.target.classList.contains('remove-tag')) {
-            e.stopPropagation();
-            let type = e.target.dataset.type, val = e.target.dataset.value;
-            if (type==='footing') { footings = footings.filter(v=>v!==val); delete footingDesigns[val]; if (currentFooting===val) { currentFooting = footings[0]||'F1'; if (footings.length) loadFooting(currentFooting); } }
-            if (type==='column') { columns = columns.filter(v=>v!==val); delete columnDesigns[val]; if (currentColumn===val) { currentColumn = columns[0]||'C1'; if (columns.length) loadColumn(currentColumn); } }
-            if (type==='beam') { beams = beams.filter(v=>v!==val); delete beamDesigns[val]; if (currentBeam===val) { currentBeam = beams[0]||'B101'; if (beams.length) loadBeam(currentBeam); } }
-            if (type==='slab') { slabs = slabs.filter(v=>v!==val); delete slabDesigns[val]; if (currentSlab===val) { currentSlab = slabs[0]||'S1'; if (slabs.length) loadSlab(currentSlab); } }
-            renderTags();
-        }
+        return pos;
+    }
+
+    /* --- PLAN VIEW --- */
+    let planSvg = `<svg class="plan-svg" viewBox="0 0 ${viewBoxSize} ${viewBoxSize}" xmlns="http://www.w3.org/2000/svg" style="max-width: 320px; height: auto;">`;
+    const plateX = (viewBoxSize - L*s) / 2;
+    const plateY = (viewBoxSize - B*s) / 2;
+
+    planSvg += `<rect x="${plateX}" y="${plateY}" width="${L*s}" height="${B*s}" fill="#f8fafc" stroke="#334155" stroke-width="2"/>`;
+
+    const colX = plateX + (L*s - D*s)/2;
+    const colY = plateY + (B*s - D*s)/2;
+    planSvg += `<rect x="${colX}" y="${colY}" width="${D*s}" height="${D*s}" fill="#fff" stroke="#334155" stroke-width="2"/>`;
+    planSvg += `<text x="${colX + (D*s)/2}" y="${colY + (D*s)/2}" text-anchor="middle" dominant-baseline="middle" style="font-size:11px; font-family:sans-serif; fill:#64748b;">SHS ${D}x${D}</text>`;
+
+    const keyW = bk * s;
+    const keyTh = Math.max(tk*s, 8);
+    const keyX = plateX + (L*s - keyW)/2;
+    const keyY = plateY + (B*s - keyTh)/2;
+    planSvg += `<rect x="${keyX}" y="${keyY}" width="${keyW}" height="${keyTh}" fill="rgba(220, 38, 38, 0.1)" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+
+    const bolts = getBoltPositions(L, B, edgeDist);
+    bolts.forEach(b => {
+        let bx = plateX + b.x * s;
+        let by = plateY + b.y * s;
+        let r = Math.max(4, (Math.sqrt(Anb)/2) * s);
+        planSvg += `<circle cx="${bx}" cy="${by}" r="${r}" fill="#fff" stroke="#334155" stroke-width="1.5"/>`;
     });
 
-    // Save/Load project
-    document.getElementById('saveProjectBtn').addEventListener('click', ()=>{
-        localStorage.setItem('kajalProj', JSON.stringify({footingDesigns,columnDesigns,beamDesigns,slabDesigns,footings,columns,beams,slabs,currentFooting,currentColumn,currentBeam,currentSlab}));
-        alert('Project saved');
-    });
-    document.getElementById('loadProjectBtn').addEventListener('click', ()=>{
-        let saved = localStorage.getItem('kajalProj');
-        if (!saved) return alert('No saved project');
-        try {
-            let p = JSON.parse(saved);
-            footingDesigns=p.footingDesigns; columnDesigns=p.columnDesigns; beamDesigns=p.beamDesigns; slabDesigns=p.slabDesigns;
-            footings=p.footings; columns=p.columns; beams=p.beams; slabs=p.slabs;
-            currentFooting=p.currentFooting; currentColumn=p.currentColumn; currentBeam=p.currentBeam; currentSlab=p.currentSlab;
-            renderTags();
-            loadFooting(currentFooting); loadColumn(currentColumn); loadBeam(currentBeam); loadSlab(currentSlab);
-            steelByDia = {};
-            calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
-            alert('Loaded');
-        } catch(e){ alert('Error'); }
-    });
+    planSvg += `<line x1="${plateX}" y1="${plateY - 12}" x2="${plateX + L*s}" y2="${plateY - 12}" stroke="#64748b" stroke-width="1"/>`;
+    planSvg += `<text x="${plateX + L*s/2}" y="${plateY - 18}" text-anchor="middle" style="font-size:11px; font-family:sans-serif; fill:#64748b;">${L} mm</text>`;
+    planSvg += `<line x1="${plateX - 12}" y1="${plateY}" x2="${plateX - 12}" y2="${plateY + B*s}" stroke="#64748b" stroke-width="1" />`;
+    planSvg += `<text x="${plateX - 18}" y="${plateY + B*s/2}" text-anchor="middle" transform="rotate(-90 ${plateX - 18} ${plateY + B*s/2})" style="font-size:11px; font-family:sans-serif; fill:#64748b;">${B} mm</text>`;
+    planSvg += `</svg>`;
+    $('plan-svg').innerHTML = planSvg;
 
-    // Print and Excel
-    document.getElementById('printFullBtn').addEventListener('click', ()=>{
-        captureFooting(); captureColumn(); captureBeam(); captureSlab();
-        const footingTags = document.getElementById('footing-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
-        const columnTags = document.getElementById('column-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
-        const beamTags = document.getElementById('beam-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
-        const slabTags = document.getElementById('slab-tags').innerHTML.replace(/<button[\s\S]*?<\/button>/g, '');
-        const globalHTML = document.getElementById('globalSummaryBlock').outerHTML;
-        const printWindow = window.open('', '_blank');
-        printWindow.document.write(`<html><head><title>KAJAL BBS</title><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter',sans-serif;padding:1.5rem;background:white;color:#1e293b;}.brand-header{background:#fff;padding:1.5rem;border-bottom:1px solid #e9eef3;text-align:center;}.brand-main{font-family:'Cinzel Decorative',cursive;font-size:2.5rem;font-weight:700;color:#1e2b3c;}.brand-sub{font-size:1rem;font-weight:300;letter-spacing:2px;color:#000;}.tagline{font-size:0.9rem;color:#000;background:#f8fafd;padding:0.2rem 1.5rem;border-radius:30px;display:inline-block;border:1px solid #e0e7ef;}.element-items{display:flex;flex-wrap:wrap;gap:0.5rem;margin:1rem 0;}.element-tag{background:#f0f5fc;border:1px solid #1e2b3c;border-radius:40px;padding:0.3rem 1rem;font-weight:500;color:#1e2b3c;}h2{font-weight:400;font-size:1.5rem;color:#1e2b3c;border-bottom:1px solid #e9eef3;padding-bottom:0.5rem;margin-top:1.5rem;}table{width:100%;border-collapse:collapse;font-size:0.85rem;margin:1rem 0;}th{background:#f9fbfd;color:#405b73;font-weight:600;padding:0.8rem 0.6rem;border-bottom:1px solid #dbe1ec;text-transform:uppercase;}td{padding:0.7rem 0.6rem;border-bottom:1px solid #edf2f9;color:#2f4055;}.summary-card{background:#f9fbfd;border-left:4px solid #c9a959;padding:1rem 1.5rem;margin:1rem 0;border-radius:1rem;}.global-summary{background:#f9fbfd;border:1px solid #e4eaf2;border-radius:1.5rem;padding:1.5rem;margin:2rem 0;}.summary-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;}.stat-block{background:white;padding:0.8rem 1rem;border-radius:1rem;border:1px solid #eef2f6;}.stat-label{font-size:0.75rem;color:#70859c;text-transform:uppercase;}.stat-value{font-size:1.3rem;font-weight:600;color:#1e2b3c;}.print-footer{margin-top:2rem;text-align:center;color:#70859c;border-top:1px solid #e9eef3;padding-top:1rem;}</style></head><body><div class="brand-header"><div class="brand-main">KAJAL</div><div class="brand-sub">STRUCTURAL DESIGN STUDIO</div><div class="tagline">Build Smarter, Build Stronger</div></div><div class="footing-page"><h2>📐 Footing BBS</h2><div class="element-items">${footingTags}</div>${footingHTML}</div><div class="column-page"><h2>📏 Column BBS</h2><div class="element-items">${columnTags}</div>${columnHTML}</div><div class="beam-page"><h2>📦 Beam BBS</h2><div class="element-items">${beamTags}</div>${beamHTML}</div><div class="slab-page"><h2>🧱 Slab BBS</h2><div class="element-items">${slabTags}</div>${slabHTML}</div><div class="summary-page">${globalHTML}</div><div class="print-footer">KAJAL STRUCTURAL DESIGN STUDIO · 9390396951 · designbykajal786@gmail.com<br>Generated on ${new Date().toLocaleString()}</div></body></html>`);
-        printWindow.document.close();
-        printWindow.print();
-    });
+    /* --- SECTION VIEW --- */
+    const secSvgW = 600;
+    const secSvgH = 550;
+    const secPlateW = L * s;
+    const secPlateTh = Math.max(t_provided * s, 4);
+    const secOriginX = (secSvgW - secPlateW) / 2;
+    const secOriginY = 100;
 
-    document.getElementById('excelFullBtn').addEventListener('click', ()=>{
-        captureFooting(); captureColumn(); captureBeam(); captureSlab();
-        let html = `<html><head><meta charset="UTF-8"></head><body>${document.getElementById('globalSummaryBlock').outerHTML}${footingHTML}${columnHTML}${beamHTML}${slabHTML}</body></html>`;
-        let blob = new Blob([html], {type:'application/vnd.ms-excel'});
-        let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KAJAL_bbs.xls'; a.click();
-    });
+    let secSvg = `<svg class="sec-svg" viewBox="0 0 ${secSvgW} ${secSvgH}" xmlns="http://www.w3.org/2000/svg" style="max-width: 420px; height: auto;">`;
+    secSvg += `<defs><pattern id="hatch-${n}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1" /></pattern></defs>`;
 
-    // Initialize
-    renderTags();
-    loadFooting('F1'); loadColumn('C1'); loadBeam('B101'); loadSlab('S1');
-    setTimeout(() => {
-        steelByDia = {};
-        calculateFooting(); calculateColumn(); calculateBeam(); calculateSlab();
-    }, 200);
-})();
+    const boltEmbedVisual = Math.max(L_provided * s * 0.6, 120);
+    const concHeight = boltEmbedVisual + 100;
+    const concWidth = Math.max(secPlateW + 100, 400);
+    const concX = (secSvgW - concWidth) / 2;
+    secSvg += `<rect x="${concX}" y="${secOriginY + secPlateTh + (50*s)}" width="${concWidth}" height="${concHeight}" fill="url(#hatch-${n})" stroke="#334155"/>`;
+
+    secSvg += `<rect x="${secOriginX}" y="${secOriginY + secPlateTh}" width="${secPlateW}" height="${50*s}" fill="#f1f5f9" stroke="#334155" stroke-dasharray="3,3"/>`;
+    secSvg += `<rect x="${secOriginX}" y="${secOriginY}" width="${secPlateW}" height="${secPlateTh}" fill="#1e293b" stroke="#1e293b" stroke-width="1"/>`;
+
+    const secColX = secOriginX + (secPlateW - (D*s))/2;
+    const colWallW = Math.max(t_col * s, 2);
+    const colH = 100;
+    secSvg += `<rect x="${secColX}" y="${secOriginY - colH}" width="${colWallW}" height="${colH}" fill="#fff" stroke="#334155" stroke-width="1.5"/>`;
+    secSvg += `<rect x="${secColX + (D*s) - colWallW}" y="${secOriginY - colH}" width="${colWallW}" height="${colH}" fill="#fff" stroke="#334155" stroke-width="1.5"/>`;
+    secSvg += `<rect x="${secColX}" y="${secOriginY - colH}" width="${D*s}" height="${colWallW}" fill="#fff" stroke="#334155" stroke-width="1.5"/>`;
+
+    const boltR = Math.max(4, Math.sqrt(Anb)/2 * s);
+    const b1X = secOriginX + edgeDist*s;
+    const b2X = secOriginX + secPlateW - edgeDist*s;
+    const boltTopY = secOriginY - 25;
+    const boltBotY = secOriginY + secPlateTh + (50*s) + boltEmbedVisual;
+
+    const drawBolt = (bx) => {
+        secSvg += `<line x1="${bx}" y1="${boltTopY}" x2="${bx}" y2="${boltBotY}" stroke="#64748b" stroke-width="${boltR*2}" stroke-linecap="round"/>`;
+        secSvg += `<line x1="${bx}" y1="${boltBotY}" x2="${bx + 25}" y2="${boltBotY}" stroke="#64748b" stroke-width="${boltR*2}" stroke-linecap="round"/>`;
+        secSvg += `<rect x="${bx - boltR}" y="${boltTopY}" width="${boltR*2}" height="6" fill="#334155"/>`;
+    };
+    drawBolt(b1X);
+    drawBolt(b2X);
+
+    secSvg += `<line x1="${secOriginX + secPlateW}" y1="${secOriginY + secPlateTh + (50*s)}" x2="${secOriginX + secPlateW + 20}" y2="${secOriginY + secPlateTh + (50*s)}" stroke="#64748b" stroke-width="1"/>`;
+    secSvg += `<line x1="${secOriginX + secPlateW}" y1="${boltBotY}" x2="${secOriginX + secPlateW + 20}" y2="${boltBotY}" stroke="#64748b" stroke-width="1"/>`;
+    secSvg += `<line x1="${secOriginX + secPlateW + 15}" y1="${secOriginY + secPlateTh + (50*s)}" x2="${secOriginX + secPlateW + 15}" y2="${boltBotY}" stroke="#64748b" stroke-width="1"/>`;
+    secSvg += `<text x="${secOriginX + secPlateW + 20}" y="${secOriginY + secPlateTh + (50*s) + boltEmbedVisual/2}" text-anchor="start" style="font-size:11px; font-family:sans-serif; fill:#64748b;">Ld = ${L_provided} mm</text>`;
+
+    const secKeyW = tk * s;
+    const secKeyH = hk * s;
+    const secKeyX = secOriginX + (secPlateW - secKeyW)/2;
+    const secKeyY = secOriginY + secPlateTh + (50*s);
+
+    secSvg += `<rect x="${secKeyX}" y="${secKeyY}" width="${secKeyW}" height="${secKeyH}" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>`;
+
+    secSvg += `</svg>`;
+    $('section-svg').innerHTML = secSvg;
+
+    const resultsEl = $('results');
+    resultsEl.style.display = 'block';
+    resultsEl.classList.add('calculated');
+    
+    // Scroll to results
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+window.onload = function () {
+    setupAutoSave();
+
+    let restored = false;
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const data = JSON.parse(saved);
+            if (data && data.cases && data.cases.length > 0) {
+                restoreFromData(data.cases);
+                restored = true;
+                showToast('📂 Restored ' + data.cases.length + ' saved case(s).');
+            }
+        }
+    } catch (e) {
+        console.warn('Failed to restore saved data:', e);
+    }
+
+    if (!restored) {
+        const firstId = addCase();
+        calculateDesign(firstId);
+    }
+
+    saveToLocalStorage(true);
+};
 </script>
+
 </body>
 </html>
